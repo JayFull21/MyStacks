@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | MyStacks</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Shared nav bar: replaces partials/nav.php. Same block is pasted on every page. -->
+    <nav>
+        <ul>
+            <li><a href="landing.html">Home</a></li>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="movies.html">Movies</a></li>
+            <li><a href="games.html">Games</a></li>
+            <li><a href="anime.html">Anime</a></li>
+            <li><a href="recommendations.html">Recommendations</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="register.html">Register</a></li>
+            <li><a href="index.html">Logout</a></li>
+        </ul>
+    </nav>
+    <main>
+        <h3>Login</h3>
+        <!-- No server, so the form just sends you to the landing page, like the old redirect after login -->
+        <form action="landing.html" method="get">
+            <div>
+                <label for="email">Email or Username</label>
+                <input id="email" type="text" required>
+            </div>
+            <div>
+                <label for="pw">Password</label>
+                <input id="pw" type="password" required minlength="8">
+            </div>
+            <input type="submit" value="Login">
+        </form>
+        <p class="center">Don't have an account? <a href="register.html">Register</a></p>
+    </main>
+    <footer>
+        <p>&copy; 2026 Johnathan Fullman | MyStacks | IS117</p>
+    </footer>
+</body>
+</html>

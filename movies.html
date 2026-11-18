@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies | MyStacks</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Shared nav bar: replaces partials/nav.php. Same block is pasted on every page. -->
+    <nav>
+        <ul>
+            <li><a href="landing.html">Home</a></li>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="movies.html">Movies</a></li>
+            <li><a href="games.html">Games</a></li>
+            <li><a href="anime.html">Anime</a></li>
+            <li><a href="recommendations.html">Recommendations</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="register.html">Register</a></li>
+            <li><a href="index.html">Logout</a></li>
+        </ul>
+    </nav>
+    <main>
+        <h3>My Movies</h3>
+        <p class="center">Every movie you've watched or want to see.</p>
+        <p class="center muted">Total in stack: <strong>4</strong></p>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Genre</th>
+                        <th>Status</th>
+                        <th>My Rating</th>
+                        <th>Date Added</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Spider-Man: Across the Spider-Verse</strong></td>
+                        <td>Animation / Action</td>
+                        <td><span class="badge bg-success">Completed</span></td>
+                        <td>9/10</td>
+                        <td>2026-09-02</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Dune: Part Two</strong></td>
+                        <td>Sci-Fi</td>
+                        <td><span class="badge bg-success">Completed</span></td>
+                        <td>8/10</td>
+                        <td>2026-09-10</td>
+                    </tr>
+                    <tr>
+                        <td><strong>The Batman</strong></td>
+                        <td>Action / Crime</td>
+                        <td><span class="badge bg-warning">In Progress</span></td>
+                        <td>-</td>
+                        <td>2026-09-21</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Oppenheimer</strong></td>
+                        <td>Drama / History</td>
+                        <td><span class="badge bg-secondary">Plan to Watch</span></td>
+                        <td>-</td>
+                        <td>2026-10-01</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- Discover section: filled in live from the API by js/api.js -->
+        <h2 class="section-title">Discover Movies</h2>
+        <form id="search-form" class="search-form">
+            <input type="search" id="search-input" placeholder="Search for a movie..." aria-label="Search movies">
+            <input type="submit" value="Search">
+        </form>
+        <h2 class="section-title" id="results-heading">Trending This Week</h2>
+        <div class="card-grid media-grid" id="results"></div>
+        <p class="credit">Movie data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    </main>
+    <footer>
+        <p>&copy; 2026 Johnathan Fullman | MyStacks | IS117</p>
+    </footer>
+    <!-- API code: keys and fetch helpers live in js/api.js -->
+    <script src="js/api.js"></script>
+    <script>
+        setupDiscover({
+            trending: tmdbTrending,
+            search: tmdbSearch,
+            trendingLabel: "Trending This Week"
+        });
+    </script>
+</body>
+</html>
