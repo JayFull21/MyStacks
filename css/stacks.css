@@ -163,3 +163,242 @@
     border-radius: 6px;
     border: 1px solid #ccc;
 }
+
+/* ---- Title page (title.html) ---- */
+.back-link {
+    display: inline-block;
+    margin: 10px 0;
+    color: #6f42c1;
+    text-decoration: none;
+}
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.title-hero {
+    height: 320px;
+    border-radius: 12px;
+    background-size: cover;
+    background-position: center top;
+    position: relative;
+}
+.title-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.55));
+}
+
+.title-layout {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 28px;
+    margin-top: 20px;
+    text-align: left;
+}
+.title-layout.has-hero {
+    margin-top: -110px;    /* poster overlaps the banner, like Letterboxd */
+    position: relative;
+    z-index: 1;
+    padding: 0 20px;
+}
+.title-layout.has-hero .title-info {
+    padding-top: 120px;
+}
+.title-poster img {
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    display: block;
+}
+
+.title-name {
+    margin: 0 0 4px;
+    text-align: left;
+}
+.title-year {
+    font-weight: normal;
+    color: #777;
+    font-size: 0.7em;
+}
+.title-tagline {
+    font-style: italic;
+    color: #666;
+    margin: 0 0 10px;
+}
+
+.genre-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+}
+.chip {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f0ebf8;
+    color: #6f42c1;
+    font-size: 0.8rem;
+}
+
+.title-actions {
+    max-width: 320px;
+    padding: 14px;
+    margin: 14px 0;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    background: #fff;
+}
+.title-actions .stack-controls {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+.title-actions .stars button {
+    font-size: 1.6rem;
+}
+.title-actions-label {
+    margin: 0 0 8px;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #777;
+}
+.small {
+    font-size: 0.85rem;
+    margin: 8px 0 0;
+}
+
+.community {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 6px 0 14px;
+    font-size: 0.9rem;
+    color: #555;
+}
+.community-stat {
+    white-space: nowrap;
+}
+
+.title-overview p {
+    line-height: 1.6;
+    margin: 0 0 10px;
+}
+
+.title-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 16px 0;
+    font-size: 0.9rem;
+}
+.title-facts dt {
+    font-weight: bold;
+    color: #555;
+}
+.title-facts dd {
+    margin: 0;
+}
+
+.source-link {
+    color: #6f42c1;
+    font-size: 0.9rem;
+}
+
+.trailer {
+    position: relative;
+    padding-top: 56.25%;    /* 16:9 */
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+}
+.trailer iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 14px;
+}
+.person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 0.85rem;
+    gap: 2px;
+}
+.person img,
+.person-blank {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 6px;
+}
+.person-blank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e9e4f2;
+    color: #6f42c1;
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+.screenshots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+}
+.screenshots img {
+    width: 100%;
+    border-radius: 8px;
+    display: block;
+}
+
+/* Phones: stack the poster above the info */
+@media (max-width: 700px) {
+    .title-layout,
+    .title-layout.has-hero {
+        grid-template-columns: 1fr;
+        margin-top: 16px;
+        padding: 0;
+    }
+    .title-layout.has-hero .title-info {
+        padding-top: 0;
+    }
+    .title-poster {
+        max-width: 200px;
+        margin: 0 auto;
+    }
+    .title-hero {
+        height: 180px;
+    }
+}
+
+/* ---- Fix card images: keep them inside the card at a consistent size ---- */
+.media-card {
+    min-width: 0;          /* stop wide images from stretching the grid */
+    overflow: hidden;
+}
+.media-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;   /* movie and anime posters are tall */
+    object-fit: cover;     /* crop to fill instead of squishing */
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+/* Game images from RAWG are wide screenshots, so show them wide */
+.media-link[href*="type=game"] img {
+    aspect-ratio: 16 / 9;
+}

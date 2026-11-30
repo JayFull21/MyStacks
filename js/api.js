@@ -9,6 +9,13 @@ const TMDB_KEY = "e2e0666a77307b9432bbf444cb60e3c2";
 const RAWG_KEY = "bebc41a2da174963a9d586221633d74b";
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w342";
+const TMDB_BACKDROP = "https://image.tmdb.org/t/p/w1280";
+const TMDB_FACE = "https://image.tmdb.org/t/p/w185";
+
+// Every card links to our own title page, like Letterboxd's film pages
+function titleLink(type, id) {
+    return "title.html?type=" + type + "&id=" + encodeURIComponent(id);
+}
 
 // (like get() in IT202's api_helper) 
 async function getJSON(url) {
@@ -33,7 +40,8 @@ function mapTmdb(results) {
             image: m.poster_path ? TMDB_IMG + m.poster_path : "",
             meta: (m.release_date ? m.release_date.slice(0, 4) : "N/A") +
                   " | Rating " + (m.vote_average ? m.vote_average.toFixed(1) : "-") + "/10",
-            link: "https://www.themoviedb.org/movie/" + m.id
+            link: titleLink("movie", m.id),
+            source: "https://www.themoviedb.org/movie/" + m.id
         };
     });
 }
@@ -61,7 +69,8 @@ function mapRawg(results) {
             image: g.background_image || "",
             meta: (g.released ? g.released.slice(0, 4) : "N/A") +
                   " | Rating " + (g.rating ? g.rating.toFixed(1) : "-") + "/5",
-            link: "https://rawg.io/games/" + g.slug
+            link: titleLink("game", g.id),
+            source: "https://rawg.io/games/" + g.slug
         };
     });
 }
@@ -90,7 +99,8 @@ function mapJikan(results) {
             image: a.images && a.images.jpg ? a.images.jpg.image_url : "",
             meta: (a.episodes ? a.episodes + " eps" : "Ongoing") +
                   " | Score " + (a.score ? a.score : "-") + "/10",
-            link: a.url
+            link: titleLink("anime", a.mal_id),
+            source: a.url
         };
     });
 }
@@ -134,18 +144,22 @@ async function anilistRequest(variables) {
     });
     if (!response.ok) throw new Error("AniList request failed with status " + response.status);
     const json = await response.json();
-    return json.data.Page.media.map(function (a) {
+    return json.data.Page.media.map(mapAnilistCard);
+}
+
+function mapAnilistCard(a) {
+        const id = a.idMal ? a.idMal : "al-" + a.id;
         return {
             type: "anime",
             // Use the MyAnimeList ID when AniList has one, so it matches Jikan's IDs
-            id: a.idMal ? a.idMal : "al-" + a.id,
+            id: id,
             title: a.title.english || a.title.romaji,
             image: a.coverImage ? a.coverImage.large : "",
             meta: (a.episodes ? a.episodes + " eps" : "Ongoing") +
                   " | Score " + (a.averageScore ? (a.averageScore / 10).toFixed(1) : "-") + "/10",
-            link: a.siteUrl
+            link: titleLink("anime", id),
+            source: a.siteUrl
         };
-    });
 }
 
 // Try Jikan first; if it fails, use AniList instead.
@@ -172,7 +186,7 @@ async function jikanSearch(query) {
 
 // ---------- 6. Drawing the cards ----------
 // Uses textContent instead of innerHTML for API text, so nothing from the API runs as code.
-// The card is a <div>: the cover, title, and info link out to the source site,
+// The card is a <div>: the cover, title, and info link to the title page,
 // and the like / rating / status controls (js/stacks.js) sit underneath.
 function renderCards(container, items) {
     container.innerHTML = "";
@@ -187,8 +201,6 @@ function renderCards(container, items) {
         const link = document.createElement("a");
         link.className = "media-link";
         link.href = item.link;
-        link.target = "_blank";
-        link.rel = "noopener";
 
         if (item.image) {
             const img = document.createElement("img");
@@ -262,3 +274,267 @@ function setupDiscover(options) {
     });
 }
 
+
+// ---------- 8. Title details (for title.html) ----------
+// Each function returns the same shape, so one page can show movies, games, and anime:
+// { type, id, title, poster, backdrop, year, tagline, overview, genres[], facts[[label, value]],
+//   people[{ name, role, image }], peopleLabel, trailer, screenshots[], sourceName, sourceUrl, similar[] }
+
+function formatRuntime(minutes) {
+    if (!minutes) return "";
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return (h ? h + "h " : "") + m + "m";
+}
+
+function formatDate(text) {
+    if (!text) return "";
+    const d = new Date(text + "T00:00:00");
+    if (isNaN(d)) return text;
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+}
+
+// AniList descriptions contain HTML tags; turn them into plain text
+function stripTags(text) {
+    if (!text) return "";
+    return text.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "").trim();
+}
+
+async function tmdbDetails(id) {
+    if (keyMissing(TMDB_KEY)) throw new Error("Add your TMDB key in js/api.js");
+    const m = await getJSON("https://api.themoviedb.org/3/movie/" + encodeURIComponent(id) +
+                            "?api_key=" + TMDB_KEY + "&append_to_response=credits,videos,recommendations");
+    const crew = (m.credits && m.credits.crew) || [];
+    const directors = crew.filter(function (c) { return c.job === "Director"; })
+                          .map(function (c) { return c.name; });
+    const videos = (m.videos && m.videos.results) || [];
+    const trailer = videos.find(function (v) { return v.site === "YouTube" && v.type === "Trailer" && v.official; }) ||
+                    videos.find(function (v) { return v.site === "YouTube" && v.type === "Trailer"; });
+    return {
+        type: "movie",
+        id: m.id,
+        title: m.title,
+        poster: m.poster_path ? TMDB_IMG + m.poster_path : "",
+        backdrop: m.backdrop_path ? TMDB_BACKDROP + m.backdrop_path : "",
+        year: m.release_date ? m.release_date.slice(0, 4) : "",
+        tagline: m.tagline || "",
+        overview: m.overview || "",
+        genres: (m.genres || []).map(function (g) { return g.name; }),
+        facts: [
+            ["Directed by", directors.join(", ")],
+            ["Released", formatDate(m.release_date)],
+            ["Runtime", formatRuntime(m.runtime)],
+            ["TMDB score", m.vote_average ? m.vote_average.toFixed(1) + "/10" : ""]
+        ],
+        peopleLabel: "Cast",
+        people: ((m.credits && m.credits.cast) || []).slice(0, 10).map(function (c) {
+            return { name: c.name, role: c.character, image: c.profile_path ? TMDB_FACE + c.profile_path : "" };
+        }),
+        trailer: trailer ? trailer.key : "",
+        screenshots: [],
+        sourceName: "TMDB",
+        sourceUrl: "https://www.themoviedb.org/movie/" + m.id,
+        similar: mapTmdb(((m.recommendations && m.recommendations.results) || []).slice(0, 8))
+    };
+}
+
+async function rawgDetails(id) {
+    if (keyMissing(RAWG_KEY)) throw new Error("Add your RAWG key in js/api.js");
+    const base = "https://api.rawg.io/api/games/" + encodeURIComponent(id);
+    const g = await getJSON(base + "?key=" + RAWG_KEY);
+    let shots = [];
+    try {
+        const s = await getJSON(base + "/screenshots?key=" + RAWG_KEY);
+        shots = (s.results || []).slice(0, 6).map(function (x) { return x.image; });
+    } catch (err) {
+        console.warn("No screenshots:", err.message);
+    }
+    function names(list) {
+        return (list || []).map(function (x) { return x.name || (x.platform && x.platform.name); }).join(", ");
+    }
+    return {
+        type: "game",
+        id: g.id,
+        title: g.name,
+        poster: g.background_image || "",
+        backdrop: g.background_image_additional || g.background_image || "",
+        year: g.released ? g.released.slice(0, 4) : "",
+        tagline: "",
+        overview: g.description_raw || "",
+        genres: (g.genres || []).map(function (x) { return x.name; }),
+        facts: [
+            ["Developer", names(g.developers)],
+            ["Publisher", names(g.publishers)],
+            ["Released", formatDate(g.released)],
+            ["Platforms", names(g.platforms)],
+            ["ESRB", g.esrb_rating ? g.esrb_rating.name : ""],
+            ["Metacritic", g.metacritic ? String(g.metacritic) : ""],
+            ["RAWG rating", g.rating ? g.rating.toFixed(1) + "/5" : ""]
+        ],
+        peopleLabel: "",
+        people: [],
+        trailer: "",
+        screenshots: shots,
+        sourceName: "RAWG",
+        sourceUrl: "https://rawg.io/games/" + g.slug,
+        similar: []
+    };
+}
+
+// Anime: Jikan (MyAnimeList) first, AniList if Jikan is down or the ID is an AniList one
+async function animeDetails(id) {
+    const text = String(id);
+    if (text.startsWith("al-")) {
+        return anilistDetails({ id: Number(text.slice(3)) });
+    }
+    try {
+        return await jikanDetails(text);
+    } catch (err) {
+        console.warn("Jikan unavailable, using AniList:", err.message);
+        return anilistDetails({ idMal: Number(text) });
+    }
+}
+
+async function jikanDetails(malId) {
+    const base = "https://api.jikan.moe/v4/anime/" + encodeURIComponent(malId);
+    const a = (await getJSONWithTimeout(base + "/full", 6000)).data;
+
+    // Extra info is optional; if Jikan rate-limits these, the page still works
+    let chars = [];
+    let recs = [];
+    try {
+        const results = await Promise.all([
+            getJSONWithTimeout(base + "/characters", 6000),
+            getJSONWithTimeout(base + "/recommendations", 6000)
+        ]);
+        chars = results[0].data || [];
+        recs = results[1].data || [];
+    } catch (err) {
+        console.warn("Some anime extras didn't load:", err.message);
+    }
+    chars.sort(function (x, y) { return (x.role === "Main" ? 0 : 1) - (y.role === "Main" ? 0 : 1); });
+
+    return {
+        type: "anime",
+        id: a.mal_id,
+        title: a.title_english || a.title,
+        poster: a.images && a.images.jpg ? (a.images.jpg.large_image_url || a.images.jpg.image_url) : "",
+        backdrop: "",
+        year: a.year ? String(a.year) : (a.aired && a.aired.from ? a.aired.from.slice(0, 4) : ""),
+        tagline: a.title_english && a.title !== a.title_english ? a.title : "",
+        overview: a.synopsis || "",
+        genres: (a.genres || []).concat(a.themes || []).map(function (x) { return x.name; }),
+        facts: [
+            ["Studio", (a.studios || []).map(function (x) { return x.name; }).join(", ")],
+            ["Format", a.type || ""],
+            ["Episodes", a.episodes ? String(a.episodes) : "Ongoing"],
+            ["Status", a.status || ""],
+            ["Aired", a.aired ? a.aired.string : ""],
+            ["MAL score", a.score ? a.score + "/10" : ""]
+        ],
+        peopleLabel: "Characters",
+        people: chars.slice(0, 10).map(function (c) {
+            return {
+                name: c.character.name,
+                role: c.role,
+                image: c.character.images && c.character.images.jpg ? c.character.images.jpg.image_url : ""
+            };
+        }),
+        trailer: a.trailer && a.trailer.youtube_id ? a.trailer.youtube_id : "",
+        screenshots: [],
+        sourceName: "MyAnimeList",
+        sourceUrl: a.url,
+        similar: recs.slice(0, 8).map(function (r) {
+            return {
+                type: "anime",
+                id: r.entry.mal_id,
+                title: r.entry.title,
+                image: r.entry.images && r.entry.images.jpg ? r.entry.images.jpg.image_url : "",
+                meta: "",
+                link: titleLink("anime", r.entry.mal_id),
+                source: r.entry.url
+            };
+        })
+    };
+}
+
+const ANILIST_DETAIL_QUERY = `
+query ($id: Int, $idMal: Int) {
+  Media(id: $id, idMal: $idMal, type: ANIME) {
+    id
+    idMal
+    title { romaji english }
+    description(asHtml: false)
+    format
+    episodes
+    status
+    seasonYear
+    startDate { year month day }
+    genres
+    averageScore
+    coverImage { extraLarge large }
+    bannerImage
+    trailer { id site }
+    siteUrl
+    studios(isMain: true) { nodes { name } }
+    characters(sort: [ROLE, RELEVANCE], perPage: 10) {
+      edges { role node { name { full } image { medium } } }
+    }
+    recommendations(sort: RATING_DESC, perPage: 8) {
+      nodes { mediaRecommendation { id idMal title { romaji english } coverImage { large } episodes averageScore siteUrl } }
+    }
+  }
+}`;
+
+async function anilistDetails(variables) {
+    const response = await fetch("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ query: ANILIST_DETAIL_QUERY, variables: variables })
+    });
+    if (!response.ok) throw new Error("AniList request failed with status " + response.status);
+    const a = (await response.json()).data.Media;
+    const d = a.startDate || {};
+    function pad(n) { return String(n).padStart(2, "0"); }
+    const started = d.year && d.month && d.day
+        ? formatDate(d.year + "-" + pad(d.month) + "-" + pad(d.day))
+        : (d.year ? String(d.year) : "");
+    return {
+        type: "anime",
+        id: a.idMal ? a.idMal : "al-" + a.id,
+        title: a.title.english || a.title.romaji,
+        poster: a.coverImage ? (a.coverImage.extraLarge || a.coverImage.large) : "",
+        backdrop: a.bannerImage || "",
+        year: a.seasonYear ? String(a.seasonYear) : (d.year ? String(d.year) : ""),
+        tagline: a.title.english && a.title.romaji !== a.title.english ? a.title.romaji : "",
+        overview: stripTags(a.description),
+        genres: a.genres || [],
+        facts: [
+            ["Studio", ((a.studios && a.studios.nodes) || []).map(function (x) { return x.name; }).join(", ")],
+            ["Format", a.format ? a.format.replace(/_/g, " ") : ""],
+            ["Episodes", a.episodes ? String(a.episodes) : "Ongoing"],
+            ["Status", a.status ? a.status.replace(/_/g, " ").toLowerCase() : ""],
+            ["Started", started],
+            ["AniList score", a.averageScore ? (a.averageScore / 10).toFixed(1) + "/10" : ""]
+        ],
+        peopleLabel: "Characters",
+        people: ((a.characters && a.characters.edges) || []).map(function (e) {
+            return { name: e.node.name.full, role: e.role ? e.role.charAt(0) + e.role.slice(1).toLowerCase() : "",
+                     image: e.node.image ? e.node.image.medium : "" };
+        }),
+        trailer: a.trailer && a.trailer.site === "youtube" ? a.trailer.id : "",
+        screenshots: [],
+        sourceName: "AniList",
+        sourceUrl: a.siteUrl,
+        similar: ((a.recommendations && a.recommendations.nodes) || [])
+            .filter(function (n) { return n.mediaRecommendation; })
+            .map(function (n) { return mapAnilistCard(n.mediaRecommendation); })
+    };
+}
+
+function getDetails(type, id) {
+    if (type === "movie") return tmdbDetails(id);
+    if (type === "game") return rawgDetails(id);
+    if (type === "anime") return animeDetails(id);
+    return Promise.reject(new Error("Unknown media type"));
+}

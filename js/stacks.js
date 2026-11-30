@@ -25,6 +25,21 @@ function stackKey(type, id) {
     return type + ":" + String(id);
 }
 
+// Link to a title's page (same as titleLink in api.js; the Profile page doesn't load api.js)
+function stackTitleLink(type, id) {
+    return "title.html?type=" + type + "&id=" + encodeURIComponent(id);
+}
+
+// Community totals for one title (needs sql/004_title_stats.sql). Returns null if unavailable.
+async function getTitleStats(type, id) {
+    const { data, error } = await sb.rpc("title_stats", { p_type: type, p_id: String(id) });
+    if (error) {
+        console.warn("Couldn't load community stats:", error.message);
+        return null;
+    }
+    return data && data.length ? data[0] : null;
+}
+
 // Load the logged-in user's saved items once per page
 function loadMyStack() {
     if (!stackLoading) {
@@ -241,9 +256,12 @@ function renderStackTable(container, countEl, type) {
             const tr = document.createElement("tr");
 
             const title = document.createElement("td");
+            const link = document.createElement("a");
+            link.href = stackTitleLink(row.media_type, row.external_id);
             const strong = document.createElement("strong");
             strong.textContent = row.title;
-            title.appendChild(strong);
+            link.appendChild(strong);
+            title.appendChild(link);
             tr.appendChild(title);
 
             const status = document.createElement("td");
@@ -336,21 +354,25 @@ function renderProfileStacks(options) {
             const card = document.createElement("div");
             card.className = "card media-card";
 
+            const link = document.createElement("a");
+            link.className = "media-link";
+            link.href = stackTitleLink(row.media_type, row.external_id);
             if (row.image_url) {
                 const img = document.createElement("img");
                 img.src = row.image_url;
                 img.alt = row.title + " cover";
                 img.loading = "lazy";
-                card.appendChild(img);
+                link.appendChild(img);
             }
             const title = document.createElement("h2");
             title.textContent = row.title;
-            card.appendChild(title);
+            link.appendChild(title);
 
             const type = document.createElement("p");
             type.className = "muted";
             type.textContent = TYPE_NAMES[row.media_type];
-            card.appendChild(type);
+            link.appendChild(type);
+            card.appendChild(link);
 
             addStackControls(card, {
                 type: row.media_type,
