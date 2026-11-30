@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Shared nav bar: replaces partials/nav.php. Same block is pasted on every page. -->
     <nav>
         <ul>
             <li><a href="landing.html">Home</a></li>
@@ -18,38 +17,96 @@
             <li><a href="recommendations.html">Recommendations</a></li>
             <li><a href="login.html">Login</a></li>
             <li><a href="register.html">Register</a></li>
-            <li><a href="index.html">Logout</a></li>
+            <li><a href="logout.html">Logout</a></li>
         </ul>
     </nav>
     <main>
-        <h3>Profile</h3>
-        <form action="profile.html" method="get">
-            <div class="mb-3">
-                <label for="email">Email</label>
-                <input type="email" id="email" value="jay@example.com">
+        <h1>Profile</h1>
+        <div id="msg" style="display:none"></div>
+        <div id="profile-info">
+            <p><strong>Username:</strong> <span id="p-username">Loading...</span></p>
+            <p><strong>Email:</strong> <span id="p-email"></span></p>
+            <p><strong>Member since:</strong> <span id="p-joined"></span></p>
+        </div>
+
+        <h3>Change Username</h3>
+        <form id="username-form">
+            <div>
+                <label for="new-username">New Username</label>
+                <input id="new-username" type="text" required minlength="3" maxlength="30"
+                       pattern="[A-Za-z0-9_]{3,30}" title="3-30 letters, numbers, or underscores">
             </div>
-            <div class="mb-3">
-                <label for="username">Username</label>
-                <input type="text" id="username" value="jayfull21">
+            <input type="submit" value="Save Username">
+        </form>
+
+        <h3>Change Password</h3>
+        <form id="password-form">
+            <div>
+                <label for="new-pw">New Password</label>
+                <input id="new-pw" type="password" required minlength="8">
             </div>
-            <div>Password Reset</div>
-            <div class="mb-3">
-                <label for="cp">Current Password</label>
-                <input type="password" id="cp">
+            <div>
+                <label for="confirm-pw">Confirm New Password</label>
+                <input id="confirm-pw" type="password" required minlength="8">
             </div>
-            <div class="mb-3">
-                <label for="np">New Password</label>
-                <input type="password" id="np" minlength="8">
-            </div>
-            <div class="mb-3">
-                <label for="conp">Confirm Password</label>
-                <input type="password" id="conp" minlength="8">
-            </div>
-            <input type="submit" value="Update Profile">
+            <input type="submit" value="Save Password">
         </form>
     </main>
     <footer>
         <p>&copy; 2026 Johnathan Fullman | MyStacks | IS117</p>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const msg = document.getElementById("msg");
+        let currentUser = null;
+
+        async function loadProfile() {
+            currentUser = await requireLogin();
+            if (!currentUser) return;
+            document.getElementById("p-email").textContent = currentUser.email;
+            try {
+                const profile = await getProfile(currentUser);
+                document.getElementById("p-username").textContent = profile.username;
+                document.getElementById("p-joined").textContent =
+                    new Date(profile.created_at).toLocaleDateString();
+            } catch (err) {
+                document.getElementById("p-username").textContent = "(not found)";
+                showMessage(msg, err.message, false);
+            }
+        }
+
+        document.getElementById("username-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const newName = document.getElementById("new-username").value.trim();
+            try {
+                await updateUsername(currentUser, newName);
+                document.getElementById("p-username").textContent = newName;
+                e.target.reset();
+                showMessage(msg, "Username updated.", true);
+            } catch (err) {
+                showMessage(msg, err.message, false);
+            }
+        });
+
+        document.getElementById("password-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const pw = document.getElementById("new-pw").value;
+            const confirm = document.getElementById("confirm-pw").value;
+            if (pw !== confirm) {
+                showMessage(msg, "Passwords don't match.", false);
+                return;
+            }
+            try {
+                await updatePassword(pw);
+                e.target.reset();
+                showMessage(msg, "Password updated.", true);
+            } catch (err) {
+                showMessage(msg, err.message, false);
+            }
+        });
+
+        loadProfile();
+    </script>
 </body>
 </html>

@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Shared nav bar: replaces partials/nav.php. Same block is pasted on every page. -->
     <nav>
         <ul>
             <li><a href="landing.html">Home</a></li>
@@ -18,28 +17,28 @@
             <li><a href="recommendations.html">Recommendations</a></li>
             <li><a href="login.html">Login</a></li>
             <li><a href="register.html">Register</a></li>
-            <li><a href="index.html">Logout</a></li>
+            <li><a href="logout.html">Logout</a></li>
         </ul>
     </nav>
     <main>
         <h3>Register</h3>
-        <!-- After registering, the old site told you to log in, so this sends you to login.html -->
-        <form action="login.html" method="get">
+        <div id="msg" style="display:none"></div>
+        <form id="register-form">
+            <div>
+                <label for="username">Username</label>
+                <input id="username" type="text" required minlength="3" maxlength="30"
+                       pattern="[A-Za-z0-9_]{3,30}" title="3-30 letters, numbers, or underscores">
+            </div>
             <div>
                 <label for="email">Email</label>
                 <input id="email" type="email" required>
-            </div>
-            <div>
-                <label for="username">Username</label>
-                <input id="username" type="text" required maxlength="30" pattern="[a-z0-9_\-]+"
-                       title="Lowercase letters, numbers, _ or - only">
             </div>
             <div>
                 <label for="pw">Password</label>
                 <input id="pw" type="password" required minlength="8">
             </div>
             <div>
-                <label for="confirm">Confirm</label>
+                <label for="confirm">Confirm Password</label>
                 <input id="confirm" type="password" required minlength="8">
             </div>
             <input type="submit" value="Register">
@@ -49,5 +48,41 @@
     <footer>
         <p>&copy; 2026 Johnathan Fullman | MyStacks | IS117</p>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const form = document.getElementById("register-form");
+        const msg = document.getElementById("msg");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const username = document.getElementById("username").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const pw = document.getElementById("pw").value;
+            const confirm = document.getElementById("confirm").value;
+
+            if (pw !== confirm) {
+                showMessage(msg, "Passwords don't match.", false);
+                return;
+            }
+
+            const button = form.querySelector('input[type="submit"]');
+            button.disabled = true;
+            try {
+                const data = await registerUser(username, email, pw);
+                if (data.session) {
+                    showMessage(msg, "Account created! Taking you home...", true);
+                    setTimeout(() => { window.location.href = "landing.html"; }, 1000);
+                } else {
+                    showMessage(msg, "Account created! Check your email to confirm it, then log in.", true);
+                    form.reset();
+                }
+            } catch (err) {
+                showMessage(msg, err.message, false);
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

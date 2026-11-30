@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout | MyStacks</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <main>
+        <h3>Logging out...</h3>
+        <p class="center">One moment.</p>
+    </main>
+    <footer>
+        <p>&copy; 2026 Johnathan Fullman | MyStacks | IS117</p>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        logoutUser().finally(() => {
+            window.location.href = "index.html";
+        });
+    </script>
+</body>
+</html>

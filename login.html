@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Shared nav bar: replaces partials/nav.php. Same block is pasted on every page. -->
     <nav>
         <ul>
             <li><a href="landing.html">Home</a></li>
@@ -18,16 +17,16 @@
             <li><a href="recommendations.html">Recommendations</a></li>
             <li><a href="login.html">Login</a></li>
             <li><a href="register.html">Register</a></li>
-            <li><a href="index.html">Logout</a></li>
+            <li><a href="logout.html">Logout</a></li>
         </ul>
     </nav>
     <main>
         <h3>Login</h3>
-        <!-- No server, so the form just sends you to the landing page, like the old redirect after login -->
-        <form action="landing.html" method="get">
+        <div id="msg" style="display:none"></div>
+        <form id="login-form">
             <div>
-                <label for="email">Email or Username</label>
-                <input id="email" type="text" required>
+                <label for="email">Email</label>
+                <input id="email" type="email" required>
             </div>
             <div>
                 <label for="pw">Password</label>
@@ -40,5 +39,32 @@
     <footer>
         <p>&copy; 2026 Johnathan Fullman | MyStacks | IS117</p>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const form = document.getElementById("login-form");
+        const msg = document.getElementById("msg");
+
+        // Already logged in? Skip the form.
+        getCurrentUser().then((user) => {
+            if (user) window.location.href = "landing.html";
+        });
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("email").value.trim();
+            const pw = document.getElementById("pw").value;
+
+            const button = form.querySelector('input[type="submit"]');
+            button.disabled = true;
+            try {
+                await loginUser(email, pw);
+                window.location.href = "landing.html";
+            } catch (err) {
+                showMessage(msg, err.message, false);
+                button.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>
