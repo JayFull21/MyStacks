@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Games | MyStacks</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/stacks.css">
 </head>
 <body>
-    <!-- Shared nav bar: replaces partials/nav.php. Same block is pasted on every page. -->
     <nav>
         <ul>
             <li><a href="landing.html">Home</a></li>
@@ -23,51 +23,10 @@
     </nav>
     <main>
         <h3>My Games</h3>
-        <p class="center">Your backlog, current games, and finished runs.</p>
-        <p class="center muted">Total in stack: <strong>4</strong></p>
-        <div class="table-responsive">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Title</th>
-                        <th>Genre</th>
-                        <th>Status</th>
-                        <th>My Rating</th>
-                        <th>Date Added</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Elden Ring</strong></td>
-                        <td>Action RPG</td>
-                        <td><span class="badge bg-success">Completed</span></td>
-                        <td>10/10</td>
-                        <td>2026-08-15</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Hollow Knight</strong></td>
-                        <td>Metroidvania</td>
-                        <td><span class="badge bg-warning">In Progress</span></td>
-                        <td>-</td>
-                        <td>2026-09-05</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Baldur's Gate 3</strong></td>
-                        <td>RPG</td>
-                        <td><span class="badge bg-secondary">Plan to Play</span></td>
-                        <td>-</td>
-                        <td>2026-09-28</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Hades</strong></td>
-                        <td>Roguelike</td>
-                        <td><span class="badge bg-success">Completed</span></td>
-                        <td>9/10</td>
-                        <td>2026-07-30</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <p class="center">Your backlog, what you're playing, and what you've beaten.</p>
+        <p class="center muted">Total in stack: <strong id="stack-count">0</strong></p>
+        <div class="table-responsive" id="my-stack"></div>
+
         <!-- Discover section: filled in live from the API by js/api.js -->
         <h2 class="section-title">Discover Games</h2>
         <form id="search-form" class="search-form">
@@ -81,9 +40,16 @@
     <footer>
         <p>&copy; 2026 Johnathan Fullman | MyStacks | IS117</p>
     </footer>
-    <!-- API code: keys and fetch helpers live in js/api.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/stacks.js"></script>
     <script>
+        renderStackTable(
+            document.getElementById("my-stack"),
+            document.getElementById("stack-count"),
+            "game"
+        );
         setupDiscover({
             trending: rawgTrending,
             search: rawgSearch,

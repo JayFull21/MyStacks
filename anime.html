@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Anime | MyStacks</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/stacks.css">
 </head>
 <body>
-    <!-- Shared nav bar: replaces partials/nav.php. Same block is pasted on every page. -->
     <nav>
         <ul>
             <li><a href="landing.html">Home</a></li>
@@ -24,70 +24,36 @@
     <main>
         <h3>My Anime</h3>
         <p class="center">Series you're following and finished.</p>
-        <p class="center muted">Total in stack: <strong>4</strong></p>
-        <div class="table-responsive">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Title</th>
-                        <th>Genre</th>
-                        <th>Status</th>
-                        <th>My Rating</th>
-                        <th>Date Added</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Jujutsu Kaisen</strong></td>
-                        <td>Action / Supernatural</td>
-                        <td><span class="badge bg-success">Completed</span></td>
-                        <td>9/10</td>
-                        <td>2026-08-20</td>
-                    </tr>
-                    <tr>
-                        <td><strong>One Piece</strong></td>
-                        <td>Adventure</td>
-                        <td><span class="badge bg-warning">In Progress</span></td>
-                        <td>-</td>
-                        <td>2026-09-01</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Demon Slayer</strong></td>
-                        <td>Action / Fantasy</td>
-                        <td><span class="badge bg-success">Completed</span></td>
-                        <td>8/10</td>
-                        <td>2026-09-14</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Frieren: Beyond Journey's End</strong></td>
-                        <td>Fantasy</td>
-                        <td><span class="badge bg-secondary">Plan to Watch</span></td>
-                        <td>-</td>
-                        <td>2026-10-05</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <p class="center muted">Total in stack: <strong id="stack-count">0</strong></p>
+        <div class="table-responsive" id="my-stack"></div>
+
         <!-- Discover section: filled in live from the API by js/api.js -->
         <h2 class="section-title">Discover Anime</h2>
         <form id="search-form" class="search-form">
             <input type="search" id="search-input" placeholder="Search for an anime..." aria-label="Search anime">
             <input type="submit" value="Search">
         </form>
-        <h2 class="section-title" id="results-heading">Top Airing Now</h2>
+        <h2 class="section-title" id="results-heading">Top Airing Anime</h2>
         <div class="card-grid media-grid" id="results"></div>
-        <p class="credit">Anime data from <a href="https://myanimelist.net/" target="_blank" rel="noopener">MyAnimeList</a> via the <a href="https://jikan.moe/" target="_blank" rel="noopener">Jikan API</a>.</p>
+        <p class="credit">Anime data from <a href="https://jikan.moe/" target="_blank" rel="noopener">Jikan</a> (MyAnimeList) and <a href="https://anilist.co/" target="_blank" rel="noopener">AniList</a>.</p>
     </main>
     <footer>
         <p>&copy; 2026 Johnathan Fullman | MyStacks | IS117</p>
     </footer>
-    <!-- API code: keys and fetch helpers live in js/api.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/stacks.js"></script>
     <script>
+        renderStackTable(
+            document.getElementById("my-stack"),
+            document.getElementById("stack-count"),
+            "anime"
+        );
         setupDiscover({
             trending: jikanTop,
             search: jikanSearch,
-            trendingLabel: "Top Airing Now"
+            trendingLabel: "Top Airing Anime"
         });
     </script>
 </body>

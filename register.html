@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register | MyStacks</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/stacks.css">
 </head>
 <body>
     <nav>
@@ -62,7 +63,7 @@
             const confirm = document.getElementById("confirm").value;
 
             if (pw !== confirm) {
-                showMessage(msg, "Passwords don't match.", false);
+                showAuthMessage(msg, "Passwords don't match.", false);
                 return;
             }
 
@@ -71,14 +72,14 @@
             try {
                 const data = await registerUser(username, email, pw);
                 if (data.session) {
-                    showMessage(msg, "Account created! Taking you home...", true);
+                    showAuthMessage(msg, "Account created! Taking you home...", true);
                     setTimeout(() => { window.location.href = "landing.html"; }, 1000);
                 } else {
-                    showMessage(msg, "Account created! Check your email to confirm it, then log in.", true);
+                    showAuthMessage(msg, "Account created! Check your email to confirm it, then log in.", true);
                     form.reset();
                 }
             } catch (err) {
-                showMessage(msg, err.message, false);
+                showAuthMessage(msg, err.message, false);
             } finally {
                 button.disabled = false;
             }

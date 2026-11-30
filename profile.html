@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile | MyStacks</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/stacks.css">
 </head>
 <body>
     <nav>
@@ -29,6 +30,27 @@
             <p><strong>Member since:</strong> <span id="p-joined"></span></p>
         </div>
 
+        <h2 class="section-title">My Stacks</h2>
+        <div class="stack-stats" id="stack-stats"></div>
+        <div class="stack-filters">
+            <div class="type-tabs">
+                <button type="button" class="tab active" data-type="">All</button>
+                <button type="button" class="tab" data-type="movie">Movies</button>
+                <button type="button" class="tab" data-type="game">Games</button>
+                <button type="button" class="tab" data-type="anime">Anime</button>
+            </div>
+            <select id="stack-filter" aria-label="Filter">
+                <option value="">Everything</option>
+                <option value="liked">Liked</option>
+                <option value="planned">Planned</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="dropped">Dropped</option>
+            </select>
+        </div>
+        <div class="card-grid media-grid" id="stack-grid"></div>
+
+        <h2 class="section-title">Account Settings</h2>
         <h3>Change Username</h3>
         <form id="username-form">
             <div>
@@ -57,6 +79,7 @@
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/auth.js"></script>
+    <script src="js/stacks.js"></script>
     <script>
         const msg = document.getElementById("msg");
         let currentUser = null;
@@ -72,7 +95,7 @@
                     new Date(profile.created_at).toLocaleDateString();
             } catch (err) {
                 document.getElementById("p-username").textContent = "(not found)";
-                showMessage(msg, err.message, false);
+                showAuthMessage(msg, err.message, false);
             }
         }
 
@@ -83,9 +106,9 @@
                 await updateUsername(currentUser, newName);
                 document.getElementById("p-username").textContent = newName;
                 e.target.reset();
-                showMessage(msg, "Username updated.", true);
+                showAuthMessage(msg, "Username updated.", true);
             } catch (err) {
-                showMessage(msg, err.message, false);
+                showAuthMessage(msg, err.message, false);
             }
         });
 
@@ -94,19 +117,26 @@
             const pw = document.getElementById("new-pw").value;
             const confirm = document.getElementById("confirm-pw").value;
             if (pw !== confirm) {
-                showMessage(msg, "Passwords don't match.", false);
+                showAuthMessage(msg, "Passwords don't match.", false);
                 return;
             }
             try {
                 await updatePassword(pw);
                 e.target.reset();
-                showMessage(msg, "Password updated.", true);
+                showAuthMessage(msg, "Password updated.", true);
             } catch (err) {
-                showMessage(msg, err.message, false);
+                showAuthMessage(msg, err.message, false);
             }
         });
 
         loadProfile();
+
+        renderProfileStacks({
+            grid: document.getElementById("stack-grid"),
+            stats: document.getElementById("stack-stats"),
+            typeButtons: Array.from(document.querySelectorAll(".type-tabs .tab")),
+            filterSelect: document.getElementById("stack-filter")
+        });
     </script>
 </body>
 </html>

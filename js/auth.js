@@ -24,7 +24,8 @@ function friendlyError(error) {
 }
 
 // Show a success or error message in an element on the page
-function showMessage(el, text, ok) {
+// (named showAuthMessage so it doesn't clash with showMessage in js/api.js)
+function showAuthMessage(el, text, ok) {
     el.textContent = text;
     el.style.display = "block";
     el.style.padding = "10px";

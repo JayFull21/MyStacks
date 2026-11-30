@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | MyStacks</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/stacks.css">
 </head>
 <body>
     <nav>
@@ -61,7 +62,7 @@
                 await loginUser(email, pw);
                 window.location.href = "landing.html";
             } catch (err) {
-                showMessage(msg, err.message, false);
+                showAuthMessage(msg, err.message, false);
                 button.disabled = false;
             }
         });

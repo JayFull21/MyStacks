@@ -1,7 +1,7 @@
 /* MyStacks API helper
    Same idea as the IT202 API integration: call an endpoint with a key,
    get JSON back, and map the fields we need onto the page.
-   Here it runs in the browser with fetch() instead of PHP on a server. */
+    */
 
 // ---------- 1. Your API keys ----------
 
@@ -27,6 +27,8 @@ function keyMissing(key) {
 function mapTmdb(results) {
     return results.map(function (m) {
         return {
+            type: "movie",
+            id: m.id,
             title: m.title,
             image: m.poster_path ? TMDB_IMG + m.poster_path : "",
             meta: (m.release_date ? m.release_date.slice(0, 4) : "N/A") +
@@ -53,6 +55,8 @@ async function tmdbSearch(query) {
 function mapRawg(results) {
     return results.map(function (g) {
         return {
+            type: "game",
+            id: g.id,
             title: g.name,
             image: g.background_image || "",
             meta: (g.released ? g.released.slice(0, 4) : "N/A") +
@@ -80,6 +84,8 @@ async function rawgSearch(query) {
 function mapJikan(results) {
     return results.map(function (a) {
         return {
+            type: "anime",
+            id: a.mal_id,
             title: a.title_english || a.title,
             image: a.images && a.images.jpg ? a.images.jpg.image_url : "",
             meta: (a.episodes ? a.episodes + " eps" : "Ongoing") +
@@ -109,6 +115,8 @@ const ANILIST_QUERY = `
 query ($search: String, $status: MediaStatus, $sort: [MediaSort]) {
   Page(perPage: 12) {
     media(type: ANIME, isAdult: false, search: $search, status: $status, sort: $sort) {
+      id
+      idMal
       title { romaji english }
       coverImage { large }
       episodes
@@ -128,6 +136,9 @@ async function anilistRequest(variables) {
     const json = await response.json();
     return json.data.Page.media.map(function (a) {
         return {
+            type: "anime",
+            // Use the MyAnimeList ID when AniList has one, so it matches Jikan's IDs
+            id: a.idMal ? a.idMal : "al-" + a.id,
             title: a.title.english || a.title.romaji,
             image: a.coverImage ? a.coverImage.large : "",
             meta: (a.episodes ? a.episodes + " eps" : "Ongoing") +
@@ -161,6 +172,8 @@ async function jikanSearch(query) {
 
 // ---------- 6. Drawing the cards ----------
 // Uses textContent instead of innerHTML for API text, so nothing from the API runs as code.
+// The card is a <div>: the cover, title, and info link out to the source site,
+// and the like / rating / status controls (js/stacks.js) sit underneath.
 function renderCards(container, items) {
     container.innerHTML = "";
     if (items.length === 0) {
@@ -168,28 +181,38 @@ function renderCards(container, items) {
         return;
     }
     items.forEach(function (item) {
-        const card = document.createElement("a");
+        const card = document.createElement("div");
         card.className = "card media-card";
-        card.href = item.link;
-        card.target = "_blank";
-        card.rel = "noopener";
+
+        const link = document.createElement("a");
+        link.className = "media-link";
+        link.href = item.link;
+        link.target = "_blank";
+        link.rel = "noopener";
 
         if (item.image) {
             const img = document.createElement("img");
             img.src = item.image;
             img.alt = item.title + " cover";
             img.loading = "lazy";
-            card.appendChild(img);
+            link.appendChild(img);
         }
 
         const title = document.createElement("h2");
         title.textContent = item.title;
-        card.appendChild(title);
+        link.appendChild(title);
 
         const meta = document.createElement("p");
         meta.className = "muted";
         meta.textContent = item.meta;
-        card.appendChild(meta);
+        link.appendChild(meta);
+
+        card.appendChild(link);
+
+        // Like / rate / status buttons, only on pages that load js/stacks.js
+        if (typeof addStackControls === "function" && item.type && item.id != null) {
+            addStackControls(card, item);
+        }
 
         container.appendChild(card);
     });
@@ -206,6 +229,8 @@ function showMessage(container, text) {
 async function loadInto(container, loader, limit) {
     showMessage(container, "Loading...");
     try {
+        // Load the user's saved likes/ratings first so the cards show them
+        if (typeof loadMyStack === "function") await loadMyStack();
         let items = await loader();
         if (limit) items = items.slice(0, limit);
         renderCards(container, items);
@@ -236,3 +261,4 @@ function setupDiscover(options) {
         loadInto(results, function () { return options.search(query); });
     });
 }
+

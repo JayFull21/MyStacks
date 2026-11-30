@@ -1,0 +1,165 @@
+/* css/stacks.css - likes, ratings, statuses, and the Profile "My Stacks" section.
+   Loaded after css/style.css so it can build on your existing card styles. */
+
+/* Cards are now a <div> with a link inside (buttons can't go inside a link) */
+.media-card {
+    display: flex;
+    flex-direction: column;
+}
+.media-link {
+    display: block;
+    flex: 1;
+    color: inherit;
+    text-decoration: none;
+}
+.media-link:hover h2 {
+    text-decoration: underline;
+}
+
+/* ---- Like / stars / status under each card ---- */
+.stack-controls {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.stack-controls.saving {
+    opacity: 0.5;
+    pointer-events: none;
+}
+.stack-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.like-btn {
+    background: none;
+    border: 1px solid #ccc;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: #555;
+}
+.like-btn:hover {
+    border-color: #e0245e;
+    color: #e0245e;
+}
+.like-btn.on {
+    background: #e0245e;
+    border-color: #e0245e;
+    color: #fff;
+}
+
+.stars button {
+    background: none;
+    border: none;
+    padding: 0 1px;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    color: #ccc;
+}
+.stars button.on {
+    color: #f5b301;
+}
+/* Hovering lights up that star and the ones before it */
+.stars:hover button {
+    color: #f5b301;
+}
+.stars button:hover ~ button {
+    color: #ccc;
+}
+
+.status-select {
+    width: 100%;
+    padding: 5px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 0.85rem;
+    background: #fff;
+}
+
+.stack-error {
+    color: #c62828;
+    font-size: 0.8rem;
+    margin: 0;
+}
+.stack-error:empty {
+    display: none;
+}
+
+/* ---- My Movies / Games / Anime table ---- */
+.star-text {
+    color: #f5b301;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+.liked-cell {
+    color: #e0245e;
+    text-align: center;
+}
+.badge.bg-danger {
+    background-color: #c62828;
+    color: #fff;
+}
+
+/* ---- Profile: My Stacks ---- */
+.stack-stats {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 10px 0 20px;
+}
+.stat {
+    min-width: 110px;
+    padding: 12px 16px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+}
+.stat strong {
+    font-size: 1.5rem;
+}
+.stat span {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.stack-filters {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.type-tabs {
+    display: flex;
+    gap: 6px;
+}
+.type-tabs .tab {
+    padding: 6px 14px;
+    border: 1px solid #ccc;
+    border-radius: 999px;
+    background: #fff;
+    cursor: pointer;
+}
+.type-tabs .tab.active {
+    background: #6f42c1;
+    border-color: #6f42c1;
+    color: #fff;
+}
+#stack-filter {
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
