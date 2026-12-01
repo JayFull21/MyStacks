@@ -105,6 +105,28 @@ function mapJikan(results) {
     });
 }
 
+// If Jikan fails once, skip it for an hour and go straight to AniList,
+// so anime pages don't wait for Jikan to time out every time.
+const JIKAN_SKIP_KEY = "mystacks_skip_jikan";
+const JIKAN_SKIP_MS = 60 * 60 * 1000;
+
+function jikanSkipped() {
+    try {
+        const failedAt = Number(localStorage.getItem(JIKAN_SKIP_KEY));
+        return failedAt > 0 && Date.now() - failedAt < JIKAN_SKIP_MS;
+    } catch (err) {
+        return false;
+    }
+}
+
+function markJikanDown() {
+    try {
+        localStorage.setItem(JIKAN_SKIP_KEY, String(Date.now()));
+    } catch (err) {
+        // Storage can be blocked in private windows; then we just retry Jikan next time
+    }
+}
+
 // Gives up on a request after a few seconds so the fallback can kick in quickly.
 async function getJSONWithTimeout(url, ms) {
     const controller = new AbortController();
@@ -164,21 +186,29 @@ function mapAnilistCard(a) {
 
 // Try Jikan first; if it fails, use AniList instead.
 async function jikanTop() {
+    if (jikanSkipped()) {
+        return anilistRequest({ status: "RELEASING", sort: ["POPULARITY_DESC"] });
+    }
     try {
-        const data = await getJSONWithTimeout("https://api.jikan.moe/v4/top/anime?filter=airing&limit=12", 5000);
+        const data = await getJSONWithTimeout("https://api.jikan.moe/v4/top/anime?filter=airing&limit=12", 3000);
         return mapJikan(data.data);
     } catch (err) {
+        markJikanDown();
         console.warn("Jikan unavailable, using AniList:", err.message);
         return anilistRequest({ status: "RELEASING", sort: ["POPULARITY_DESC"] });
     }
 }
 
 async function jikanSearch(query) {
+    if (jikanSkipped()) {
+        return anilistRequest({ search: query, sort: ["SEARCH_MATCH"] });
+    }
     try {
         const data = await getJSONWithTimeout("https://api.jikan.moe/v4/anime?sfw=true&limit=12&q=" +
-                                              encodeURIComponent(query), 5000);
+                                              encodeURIComponent(query), 3000);
         return mapJikan(data.data);
     } catch (err) {
+        markJikanDown();
         console.warn("Jikan unavailable, using AniList:", err.message);
         return anilistRequest({ search: query, sort: ["SEARCH_MATCH"] });
     }
@@ -218,6 +248,14 @@ function renderCards(container, items) {
         meta.className = "muted";
         meta.textContent = item.meta;
         link.appendChild(meta);
+
+        // Recommendations say why a title was picked
+        if (item.reason) {
+            const reason = document.createElement("p");
+            reason.className = "reason";
+            reason.textContent = item.reason;
+            link.appendChild(reason);
+        }
 
         card.appendChild(link);
 
@@ -387,9 +425,13 @@ async function animeDetails(id) {
     if (text.startsWith("al-")) {
         return anilistDetails({ id: Number(text.slice(3)) });
     }
+    if (jikanSkipped()) {
+        return anilistDetails({ idMal: Number(text) });
+    }
     try {
         return await jikanDetails(text);
     } catch (err) {
+        markJikanDown();
         console.warn("Jikan unavailable, using AniList:", err.message);
         return anilistDetails({ idMal: Number(text) });
     }
@@ -397,7 +439,7 @@ async function animeDetails(id) {
 
 async function jikanDetails(malId) {
     const base = "https://api.jikan.moe/v4/anime/" + encodeURIComponent(malId);
-    const a = (await getJSONWithTimeout(base + "/full", 6000)).data;
+    const a = (await getJSONWithTimeout(base + "/full", 3000)).data;
 
     // Extra info is optional; if Jikan rate-limits these, the page still works
     let chars = [];

@@ -16,6 +16,25 @@
     text-decoration: underline;
 }
 
+/* ---- Fix card images: keep them inside the card at a consistent size ---- */
+.media-card {
+    min-width: 0;          /* stop wide images from stretching the grid */
+    overflow: hidden;
+}
+.media-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;   /* movie and anime posters are tall */
+    object-fit: cover;     /* crop to fill instead of squishing */
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+/* Game images from RAWG are wide screenshots, so show them wide */
+.media-link[href*="type=game"] img {
+    aspect-ratio: 16 / 9;
+}
+
 /* ---- Like / stars / status under each card ---- */
 .stack-controls {
     margin-top: 10px;
@@ -384,21 +403,15 @@
     }
 }
 
-/* ---- Fix card images: keep them inside the card at a consistent size ---- */
-.media-card {
-    min-width: 0;          /* stop wide images from stretching the grid */
-    overflow: hidden;
+/* ---- Recommendations ---- */
+.reason {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+    color: #6f42c1;
 }
-.media-link img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 2 / 3;   /* movie and anime posters are tall */
-    object-fit: cover;     /* crop to fill instead of squishing */
-    border-radius: 6px;
-    margin-bottom: 10px;
+.rec-section {
+    margin-bottom: 30px;
 }
-/* Game images from RAWG are wide screenshots, so show them wide */
-.media-link[href*="type=game"] img {
-    aspect-ratio: 16 / 9;
+.rec-note {
+    margin-top: -4px;
 }

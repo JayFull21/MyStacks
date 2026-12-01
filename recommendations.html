@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recommendations | MyStacks</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/stacks.css">
 </head>
 <body>
-    <!-- Shared nav bar: replaces partials/nav.php. Same block is pasted on every page. -->
     <nav>
         <ul>
             <li><a href="landing.html">Home</a></li>
@@ -22,45 +22,21 @@
         </ul>
     </nav>
     <main>
-        <h3>Recommendations</h3>
-        <p class="center">Picks based on what's in your stacks.</p>
-        <div class="card-grid">
-            <div class="card">
-                <h2>Movie: Everything Everywhere All at Once</h2>
-                <p>Because you rated Spider-Verse highly: wild visuals and multiverse action.</p>
-            </div>
-            <div class="card">
-                <h2>Game: Sekiro</h2>
-                <p>Because you finished Elden Ring: tough, fast-paced boss fights.</p>
-            </div>
-            <div class="card">
-                <h2>Anime: Chainsaw Man</h2>
-                <p>Because you liked Jujutsu Kaisen: dark action with a great cast.</p>
-            </div>
-        </div>
-
-        <!-- Live sections: each one pulls from a different API -->
-        <h2 class="section-title">Trending Movies</h2>
-        <div class="card-grid media-grid" id="rec-movies"></div>
-
-        <h2 class="section-title">Popular Games</h2>
-        <div class="card-grid media-grid" id="rec-games"></div>
-
-        <h2 class="section-title">Top Airing Anime</h2>
-        <div class="card-grid media-grid" id="rec-anime"></div>
-
-        <p class="credit">Movie data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.<br>Game data and images from <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a>.<br>Anime data from <a href="https://myanimelist.net/" target="_blank" rel="noopener">MyAnimeList</a> via the <a href="https://jikan.moe/" target="_blank" rel="noopener">Jikan API</a>.</p>
+        <h1>Recommendations</h1>
+        <p class="center muted" id="rec-intro">Loading your picks...</p>
+        <div id="rec-sections"></div>
+        <p class="credit">Data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a>, and <a href="https://anilist.co/" target="_blank" rel="noopener">AniList</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
     </main>
     <footer>
         <p>&copy; 2026 Johnathan Fullman | MyStacks | IS117</p>
     </footer>
-    <!-- API code: keys and fetch helpers live in js/api.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/stacks.js"></script>
+    <script src="js/recommend.js"></script>
     <script>
-        // Four picks from each API
-        loadInto(document.getElementById("rec-movies"), tmdbTrending, 4);
-        loadInto(document.getElementById("rec-games"), rawgTrending, 4);
-        loadInto(document.getElementById("rec-anime"), jikanTop, 4);
+        // Everything on this page is built by js/recommend.js
     </script>
 </body>
 </html>
