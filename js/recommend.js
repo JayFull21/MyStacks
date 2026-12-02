@@ -1,22 +1,16 @@
-/* DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 */
-/* js/recommend.js - personal recommendations based on your stack
-   Needs: Supabase library -> js/auth.js -> js/api.js -> js/stacks.js -> js/recommend.js
+// ------------------------------------------------------------
+// 1. SETTINGS
+// ------------------------------------------------------------
 
-   How it works:
-   1. "Seeds" = titles in your stack you liked, rated 3+ stars, or finished.
-      Each seed gets a weight (liked +2, 5 stars +3, 4 stars +2, 3 stars +1,
-      completed +1, dropped -2). Your top 5 seeds per type are used.
-   2. Each API is asked what's similar to your seeds:
-        Movies -> TMDB recommendations for each movie
-        Anime  -> AniList recommendations for each anime (one request for all)
-        Games  -> RAWG games in the same series + popular games in your top genres
-   3. A title suggested by several seeds, or by a seed you love, ranks higher.
-      Anything already in your stack is skipped.
-*/
-
+// How many favorites per type to use, and how many picks to show
 const SEEDS_PER_TYPE = 5;
 const PICKS_PER_TYPE = 12;
 
+// ------------------------------------------------------------
+// 2. FINDING YOUR FAVORITES AND SCORING PICKS
+// ------------------------------------------------------------
+
+// Scores how much you liked a title (a higher score means a stronger favorite)
 function seedWeight(row) {
     let w = 0;
     if (row.liked) w += 2;
@@ -26,6 +20,7 @@ function seedWeight(row) {
     return w;
 }
 
+// Picks your top favorites of one type
 function pickSeeds(type) {
     return myItems(type)
         .map(function (row) { return { row: row, weight: seedWeight(row) }; })
@@ -34,7 +29,7 @@ function pickSeeds(type) {
         .slice(0, SEEDS_PER_TYPE);
 }
 
-// Collects candidate titles and their scores, skipping anything already in the stack
+// Keeps a running score for each suggested title (skips titles already in your stack)
 function makeTally() {
     const found = {};
     return {
@@ -66,12 +61,16 @@ function makeTally() {
     };
 }
 
-// Earlier results in an API's list are better matches, so they score higher
+// Titles near the top of a website's list are better matches, so they get more points
 function positionScore(index, length) {
     return (length - index) / length;
 }
 
-// ---------- Movies (TMDB) ----------
+// ------------------------------------------------------------
+// 3. MOVIE PICKS (TMDB)
+// ------------------------------------------------------------
+
+// Asks TMDB for movies similar to each of your favorite movies
 async function recommendMovies(seeds) {
     const tally = makeTally();
     const lists = await Promise.all(seeds.map(function (s) {
@@ -88,7 +87,11 @@ async function recommendMovies(seeds) {
     return tally.top(PICKS_PER_TYPE);
 }
 
-// ---------- Anime (AniList, one request for all seeds) ----------
+// ------------------------------------------------------------
+// 4. ANIME PICKS (ANILIST)
+// ------------------------------------------------------------
+
+// Builds the AniList request for recommendations on several anime at once
 function anilistRecQuery(filterField) {
     return `
 query ($ids: [Int]) {
@@ -104,6 +107,7 @@ query ($ids: [Int]) {
 }`;
 }
 
+// Sends that request to AniList
 async function anilistRecs(filterField, ids) {
     if (ids.length === 0) return [];
     const response = await fetch("https://graphql.anilist.co", {
@@ -115,6 +119,7 @@ async function anilistRecs(filterField, ids) {
     return (await response.json()).data.Page.media;
 }
 
+// Uses AniList's community recommendations for your favorite anime
 async function recommendAnime(seeds) {
     const tally = makeTally();
     // Seeds are stored by MyAnimeList ID, or "al-123" for AniList-only titles
@@ -146,7 +151,11 @@ async function recommendAnime(seeds) {
     return tally.top(PICKS_PER_TYPE);
 }
 
-// ---------- Games (RAWG) ----------
+// ------------------------------------------------------------
+// 5. GAME PICKS (RAWG)
+// ------------------------------------------------------------
+
+// Finds other games in the same series, plus popular games in your top genres
 async function recommendGames(seeds) {
     const tally = makeTally();
     const genreScores = {};
@@ -203,7 +212,11 @@ async function recommendGames(seeds) {
     });
 }
 
-// ---------- Page ----------
+// ------------------------------------------------------------
+// 6. BUILDING THE PAGE
+// ------------------------------------------------------------
+
+// The three sections on the page and the functions that fill them
 const REC_SECTIONS = [
     { type: "movie", label: "Movies", noun: "movies", file: "movies.html",
       recommend: recommendMovies, trending: tmdbTrending },
@@ -213,6 +226,7 @@ const REC_SECTIONS = [
       recommend: recommendAnime, trending: jikanTop }
 ];
 
+// Adds the small note under a section heading
 function recNote(container, html) {
     const p = document.createElement("p");
     p.className = "text-body-secondary mb-3";
@@ -220,6 +234,7 @@ function recNote(container, html) {
     container.appendChild(p);
 }
 
+// Fills one section with picks (or trending titles if you haven't liked anything yet)
 async function fillSection(section, wrap) {
     const note = wrap.querySelector(".rec-notes");
     const grid = wrap.querySelector(".media-grid");
@@ -251,6 +266,7 @@ async function fillSection(section, wrap) {
     }
 }
 
+// Starts the page: writes the intro, then builds each section
 async function loadRecommendations() {
     const root = document.getElementById("rec-sections");
     const intro = document.getElementById("rec-intro");

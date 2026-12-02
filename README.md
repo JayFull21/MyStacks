@@ -59,7 +59,7 @@ MyStacks/
 ```
 
 
-## Credits
+## Credits api used 
 
 - Movie data and images from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
 - Game data and images from [RAWG](https://rawg.io/).

@@ -1,18 +1,24 @@
-/* DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 */
-/* js/title.js - the page for a single movie, game, or anime (title.html?type=movie&id=550)
-   Shows the info from the API plus your like / rating / status, like a Letterboxd film page.
-   Needs: Supabase library -> js/auth.js -> js/api.js -> js/stacks.js -> js/title.js
-*/
 
+// ------------------------------------------------------------
+// 1. SETTINGS
+// ------------------------------------------------------------
+
+// Names and pages used for the "Back to ..." link
 const PAGE_NAMES = { movie: "Movies", game: "Games", anime: "Anime" };
 const PAGE_FILES = { movie: "movies.html", game: "games.html", anime: "anime.html" };
+
+// Credit line that each data source asks us to show
 const CREDITS = {
     movie: 'Movie data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.',
     game: 'Game data and images from <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a>.',
     anime: 'Anime data from <a href="https://jikan.moe/" target="_blank" rel="noopener">Jikan</a> (MyAnimeList) and <a href="https://anilist.co/" target="_blank" rel="noopener">AniList</a>.'
 };
 
-// Small helper: make an element with a class and optional text
+// ------------------------------------------------------------
+// 2. SMALL HELPERS
+// ------------------------------------------------------------
+
+// Makes an HTML element with a class and (optionally) some text
 function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -20,10 +26,12 @@ function el(tag, className, text) {
     return node;
 }
 
+// Makes a section heading like "Cast" or "Trailer"
 function sectionTitle(text) {
     return el("h2", "section-title", text);
 }
 
+// Shows the community line: how many members, likes, and the average rating
 async function showCommunity(box, type, id) {
     const stats = await getTitleStats(type, id);
     box.innerHTML = "";
@@ -49,6 +57,11 @@ async function showCommunity(box, type, id) {
     });
 }
 
+// ------------------------------------------------------------
+// 3. BUILDING THE PAGE
+// ------------------------------------------------------------
+
+// Builds the whole page from the details (d) that api.js returned
 function renderTitle(root, d) {
     root.innerHTML = "";
     document.title = d.title + " | MyStacks";
@@ -213,6 +226,11 @@ function renderTitle(root, d) {
     root.appendChild(credit);
 }
 
+// ------------------------------------------------------------
+// 4. STARTING THE PAGE
+// ------------------------------------------------------------
+
+// Reads the type and id from the link, loads the details, then builds the page
 async function loadTitlePage() {
     const root = document.getElementById("title-page");
     const params = new URLSearchParams(window.location.search);

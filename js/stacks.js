@@ -1,37 +1,46 @@
-/* DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 */
-/* js/stacks.js - likes, ratings, and statuses for MyStacks
-   Needs (in this order on the page):
-     Supabase library -> js/auth.js -> js/api.js (Discover pages only) -> js/stacks.js
 
-   Every like / rating / status a user sets is one row in the Supabase
-   table "user_items". Row Level Security means each user only ever
-   sees and changes their own rows.
-*/
+// ------------------------------------------------------------
+// 1. LABELS AND SETTINGS
+// ------------------------------------------------------------
 
+// Status names in the dropdown, worded for each media type
 const STATUS_LABELS = {
     movie: { planned: "Want to Watch", in_progress: "Watching", completed: "Watched", dropped: "Dropped" },
     game:  { planned: "Backlog",       in_progress: "Playing",  completed: "Beaten",  dropped: "Dropped" },
     anime: { planned: "Plan to Watch", in_progress: "Watching", completed: "Completed", dropped: "Dropped" }
 };
+
+// Status names for places where movies, games, and anime are mixed
 const GENERIC_STATUS = { planned: "Planned", in_progress: "In Progress", completed: "Completed", dropped: "Dropped" };
+
+// Bootstrap badge color for each status
 const STATUS_BADGE = { planned: "bg-secondary", in_progress: "bg-warning", completed: "bg-success", dropped: "bg-danger" };
+
+// Singular name for each media type
 const TYPE_NAMES = { movie: "Movie", game: "Game", anime: "Anime" };
 
+// Information kept while the page is open
 let stackUser = null;      // logged-in user, or null
 let stackCache = {};       // "movie:123" -> saved row
-let stackLoading = null;   // promise for the first load
+let stackLoading = null;   // the first load (so it only runs once)
 const stackViews = [];     // functions that redraw tables/grids after a change
 
+// ------------------------------------------------------------
+// 2. LOADING AND SAVING YOUR STACK
+// ------------------------------------------------------------
+
+// Makes a unique key for a title, like "movie:550"
 function stackKey(type, id) {
     return type + ":" + String(id);
 }
 
-// Link to a title's page (same as titleLink in api.js; the Profile page doesn't load api.js)
+// Link to a title's page (a copy of titleLink, because the Profile page doesn't load api.js)
 function stackTitleLink(type, id) {
     return "title.html?type=" + type + "&id=" + encodeURIComponent(id);
 }
 
-// Community totals for one title (needs sql/004_title_stats.sql). Returns null if unavailable.
+// Gets the community totals for a title: members, likes, and average rating.
+// Needs sql/004_title_stats.sql. Returns null if they aren't available.
 async function getTitleStats(type, id) {
     const { data, error } = await sb.rpc("title_stats", { p_type: type, p_id: String(id) });
     if (error) {
@@ -41,7 +50,7 @@ async function getTitleStats(type, id) {
     return data && data.length ? data[0] : null;
 }
 
-// Load the logged-in user's saved items once per page
+// Loads everything the logged-in user has saved (only once per page)
 function loadMyStack() {
     if (!stackLoading) {
         stackLoading = (async function () {
@@ -64,17 +73,20 @@ function loadMyStack() {
     return stackLoading;
 }
 
+// Returns the user's saved titles, newest first (optionally only movies, games, or anime)
 function myItems(type) {
     return Object.values(stackCache)
         .filter(function (row) { return !type || row.media_type === type; })
         .sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
 }
 
+// Redraws every table and grid on the page after a change
 function refreshStackViews() {
     stackViews.forEach(function (redraw) { redraw(); });
 }
 
-// Save a change (like / rating / status). Removes the row if everything is cleared.
+// Saves a like, rating, or status change.
+// If everything is cleared (no like, no rating, no status), the title is removed from the stack.
 async function saveStackItem(item, changes) {
     if (!stackUser) {
         window.location.href = "login.html";
@@ -126,7 +138,11 @@ async function saveStackItem(item, changes) {
     return data;
 }
 
-// ---------- Controls on each card: like, stars, status ----------
+// ------------------------------------------------------------
+// 3. LIKE BUTTON, STARS, AND STATUS ON EACH CARD
+// ------------------------------------------------------------
+
+// Adds the Like button, 5 stars, and status dropdown to a card.
 // item = { type, id, title, image }
 function addStackControls(card, item) {
     const key = stackKey(item.type, item.id);
@@ -221,12 +237,17 @@ function addStackControls(card, item) {
     card.appendChild(box);
 }
 
-// ---------- "My Movies / Games / Anime" table ----------
+// ------------------------------------------------------------
+// 4. THE "MY MOVIES / GAMES / ANIME" TABLE
+// ------------------------------------------------------------
+
+// Turns a rating like 4 into "★★★★☆"
 function starText(rating) {
     if (!rating) return "-";
     return "★".repeat(rating) + "☆".repeat(5 - rating);
 }
 
+// Draws the "My Movies" (or Games / Anime) table and keeps it up to date
 function renderStackTable(container, countEl, type) {
     function draw() {
         container.innerHTML = "";
@@ -302,7 +323,11 @@ function renderStackTable(container, countEl, type) {
     loadMyStack().then(draw);
 }
 
-// ---------- Profile page: "My Stacks" grid with filters ----------
+// ------------------------------------------------------------
+// 5. PROFILE PAGE: "MY STACKS" GRID AND FILTERS
+// ------------------------------------------------------------
+
+// Draws the Profile page's stats, filter buttons, and grid of saved titles
 function renderProfileStacks(options) {
     const grid = options.grid;
     const stats = options.stats;

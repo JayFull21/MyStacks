@@ -1,10 +1,7 @@
-/* DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 */
-/* MyStacks API helper
-   Same idea as the IT202 API integration: call an endpoint with a key,
-   get JSON back, and map the fields we need onto the page.
-    */
 
-// ---------- 1. Your API keys ----------
+// ------------------------------------------------------------
+// 1. API KEYS AND IMAGE SIZES
+// ------------------------------------------------------------
 
 const TMDB_KEY = "e2e0666a77307b9432bbf444cb60e3c2";
 const RAWG_KEY = "bebc41a2da174963a9d586221633d74b";
@@ -13,12 +10,16 @@ const TMDB_IMG = "https://image.tmdb.org/t/p/w342";
 const TMDB_BACKDROP = "https://image.tmdb.org/t/p/w1280";
 const TMDB_FACE = "https://image.tmdb.org/t/p/w185";
 
-// Every card links to our own title page, like Letterboxd's film pages
+// ------------------------------------------------------------
+// 2. SHARED HELPERS
+// ------------------------------------------------------------
+
+// Builds the link to our own page for one title, e.g. title.html?type=movie&id=550
 function titleLink(type, id) {
     return "title.html?type=" + type + "&id=" + encodeURIComponent(id);
 }
 
-// (like get() in IT202's api_helper) 
+// Downloads a web address and returns its JSON data (stops with an error if it fails)
 async function getJSON(url) {
     const response = await fetch(url);
     if (!response.ok) {
@@ -27,11 +28,16 @@ async function getJSON(url) {
     return response.json();
 }
 
+// True if an API key hasn't been filled in yet
 function keyMissing(key) {
     return !key || key.startsWith("YOUR_");
 }
 
-// ---------- 3. Movies (TMDB) ----------
+// ------------------------------------------------------------
+// 3. MOVIES (TMDB)
+// ------------------------------------------------------------
+
+// Turns TMDB's list of movies into our simple card format
 function mapTmdb(results) {
     return results.map(function (m) {
         return {
@@ -49,12 +55,14 @@ function mapTmdb(results) {
     });
 }
 
+// Gets this week's trending movies
 async function tmdbTrending() {
     if (keyMissing(TMDB_KEY)) throw new Error("Add your TMDB key in js/api.js");
     const data = await getJSON("https://api.themoviedb.org/3/trending/movie/week?api_key=" + TMDB_KEY);
     return mapTmdb(data.results);
 }
 
+// Searches TMDB for movies matching what the user typed
 async function tmdbSearch(query) {
     if (keyMissing(TMDB_KEY)) throw new Error("Add your TMDB key in js/api.js");
     const data = await getJSON("https://api.themoviedb.org/3/search/movie?api_key=" + TMDB_KEY +
@@ -62,7 +70,11 @@ async function tmdbSearch(query) {
     return mapTmdb(data.results);
 }
 
-// ---------- 4. Games (RAWG) ----------
+// ------------------------------------------------------------
+// 4. GAMES (RAWG)
+// ------------------------------------------------------------
+
+// Turns RAWG's list of games into our simple card format
 function mapRawg(results) {
     return results.map(function (g) {
         return {
@@ -78,6 +90,7 @@ function mapRawg(results) {
     });
 }
 
+// Gets the most popular games right now
 async function rawgTrending() {
     if (keyMissing(RAWG_KEY)) throw new Error("Add your RAWG key in js/api.js");
     const data = await getJSON("https://api.rawg.io/api/games?key=" + RAWG_KEY +
@@ -85,6 +98,7 @@ async function rawgTrending() {
     return mapRawg(data.results);
 }
 
+// Searches RAWG for games matching what the user typed
 async function rawgSearch(query) {
     if (keyMissing(RAWG_KEY)) throw new Error("Add your RAWG key in js/api.js");
     const data = await getJSON("https://api.rawg.io/api/games?key=" + RAWG_KEY +
@@ -92,7 +106,11 @@ async function rawgSearch(query) {
     return mapRawg(data.results);
 }
 
-// ---------- 5. Anime  ----------
+// ------------------------------------------------------------
+// 5. ANIME (JIKAN, WITH ANILIST AS A BACKUP)
+// ------------------------------------------------------------
+
+// Turns Jikan's list of anime into our simple card format
 function mapJikan(results) {
     return results.map(function (a) {
         return {
@@ -108,11 +126,12 @@ function mapJikan(results) {
     });
 }
 
-// If Jikan fails once, skip it for an hour and go straight to AniList,
-// so anime pages don't wait for Jikan to time out every time.
+// If Jikan fails once, we skip it for an hour and go straight to AniList,
+// so anime pages don't have to wait for Jikan to time out every time.
 const JIKAN_SKIP_KEY = "mystacks_skip_jikan";
 const JIKAN_SKIP_MS = 60 * 60 * 1000;
 
+// True if Jikan failed in the last hour
 function jikanSkipped() {
     try {
         const failedAt = Number(localStorage.getItem(JIKAN_SKIP_KEY));
@@ -122,6 +141,7 @@ function jikanSkipped() {
     }
 }
 
+// Remembers (in this browser) that Jikan just failed
 function markJikanDown() {
     try {
         localStorage.setItem(JIKAN_SKIP_KEY, String(Date.now()));
@@ -130,7 +150,7 @@ function markJikanDown() {
     }
 }
 
-// Gives up on a request after a few seconds so the fallback can kick in quickly.
+// Same as getJSON, but gives up after a few seconds so the backup can take over
 async function getJSONWithTimeout(url, ms) {
     const controller = new AbortController();
     const timer = setTimeout(function () { controller.abort(); }, ms);
@@ -143,9 +163,11 @@ async function getJSONWithTimeout(url, ms) {
     }
 }
 
-// ---------- 5b. Anime backup (AniList, no key) ----------
-// Used automatically if Jikan is down or blocked.
-// AniList uses GraphQL: one POST request with a query describing the fields we want.
+// ------------------------------------------------------------
+// 5b. ANIME BACKUP (ANILIST, NO KEY NEEDED)
+// ------------------------------------------------------------
+
+// AniList works differently: we send one request that lists the fields we want back
 const ANILIST_QUERY = `
 query ($search: String, $status: MediaStatus, $sort: [MediaSort]) {
   Page(perPage: 12) {
@@ -161,6 +183,7 @@ query ($search: String, $status: MediaStatus, $sort: [MediaSort]) {
   }
 }`;
 
+// Asks AniList for a list of anime
 async function anilistRequest(variables) {
     const response = await fetch("https://graphql.anilist.co", {
         method: "POST",
@@ -172,6 +195,7 @@ async function anilistRequest(variables) {
     return json.data.Page.media.map(mapAnilistCard);
 }
 
+// Turns one AniList anime into our simple card format
 function mapAnilistCard(a) {
         const id = a.idMal ? a.idMal : "al-" + a.id;
         return {
@@ -187,7 +211,7 @@ function mapAnilistCard(a) {
         };
 }
 
-// Try Jikan first; if it fails, use AniList instead.
+// Gets the top airing anime (tries Jikan first, then AniList)
 async function jikanTop() {
     if (jikanSkipped()) {
         return anilistRequest({ status: "RELEASING", sort: ["POPULARITY_DESC"] });
@@ -202,6 +226,7 @@ async function jikanTop() {
     }
 }
 
+// Searches for anime (tries Jikan first, then AniList)
 async function jikanSearch(query) {
     if (jikanSkipped()) {
         return anilistRequest({ search: query, sort: ["SEARCH_MATCH"] });
@@ -217,13 +242,16 @@ async function jikanSearch(query) {
     }
 }
 
-// ---------- 6. Drawing the cards ----------
-// Bootstrap grid: 2 cards per row on phones, up to 5 on wide screens.
+// ------------------------------------------------------------
+// 6. DRAWING CARDS ON THE PAGE
+// ------------------------------------------------------------
+
+// Bootstrap grid for cards: 2 per row on phones, up to 5 on wide screens
 const GRID_CLASS = "row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-5 g-3 media-grid";
 
-// Uses textContent instead of innerHTML for API text, so nothing from the API runs as code.
-// Each item is a Bootstrap card: the cover and info link to our title page,
-// and the like / rating / status controls (js/stacks.js) sit underneath.
+// Draws a grid of Bootstrap cards, one for each title.
+// Text from the APIs is added with textContent (not innerHTML), so nothing
+// from an outside website can run as code on our page.
 function renderCards(container, items) {
     container.innerHTML = "";
     if (items.length === 0) {
@@ -286,6 +314,7 @@ function renderCards(container, items) {
     });
 }
 
+// Shows a short message (like "Loading..." or an error) where the cards go
 function showMessage(container, text) {
     container.innerHTML = "";
     const p = document.createElement("p");
@@ -294,6 +323,7 @@ function showMessage(container, text) {
     container.appendChild(p);
 }
 
+// Shows "Loading...", gets titles from an API, then draws them as cards
 async function loadInto(container, loader, limit) {
     showMessage(container, "Loading...");
     try {
@@ -307,8 +337,11 @@ async function loadInto(container, loader, limit) {
     }
 }
 
-// ---------- 7. Page setup for Movies / Games / Anime ----------
-// Shows trending titles on load, then swaps to search results when you search.
+// ------------------------------------------------------------
+// 7. THE SEARCH BOX ON THE MOVIES / GAMES / ANIME PAGES
+// ------------------------------------------------------------
+
+// Shows trending titles when the page opens, then search results when the user searches
 function setupDiscover(options) {
     const form = document.getElementById("search-form");
     const input = document.getElementById("search-input");
@@ -330,12 +363,15 @@ function setupDiscover(options) {
     });
 }
 
+// ------------------------------------------------------------
+// 8. FULL DETAILS FOR ONE TITLE (USED BY title.html)
+// ------------------------------------------------------------
 
-// ---------- 8. Title details (for title.html) ----------
 // Each function returns the same shape, so one page can show movies, games, and anime:
 // { type, id, title, poster, backdrop, year, tagline, overview, genres[], facts[[label, value]],
 //   people[{ name, role, image }], peopleLabel, trailer, screenshots[], sourceName, sourceUrl, similar[] }
 
+// Turns minutes into "2h 19m"
 function formatRuntime(minutes) {
     if (!minutes) return "";
     const h = Math.floor(minutes / 60);
@@ -343,6 +379,7 @@ function formatRuntime(minutes) {
     return (h ? h + "h " : "") + m + "m";
 }
 
+// Turns "1999-10-15" into "October 15, 1999"
 function formatDate(text) {
     if (!text) return "";
     const d = new Date(text + "T00:00:00");
@@ -350,12 +387,13 @@ function formatDate(text) {
     return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 }
 
-// AniList descriptions contain HTML tags; turn them into plain text
+// Removes HTML tags from AniList's descriptions so they show as plain text
 function stripTags(text) {
     if (!text) return "";
     return text.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "").trim();
 }
 
+// Gets everything about one movie: info, cast, trailer, and similar movies
 async function tmdbDetails(id) {
     if (keyMissing(TMDB_KEY)) throw new Error("Add your TMDB key in js/api.js");
     const m = await getJSON("https://api.themoviedb.org/3/movie/" + encodeURIComponent(id) +
@@ -394,6 +432,7 @@ async function tmdbDetails(id) {
     };
 }
 
+// Gets everything about one game: info and screenshots
 async function rawgDetails(id) {
     if (keyMissing(RAWG_KEY)) throw new Error("Add your RAWG key in js/api.js");
     const base = "https://api.rawg.io/api/games/" + encodeURIComponent(id);
@@ -437,7 +476,7 @@ async function rawgDetails(id) {
     };
 }
 
-// Anime: Jikan (MyAnimeList) first, AniList if Jikan is down or the ID is an AniList one
+// Gets everything about one anime (tries Jikan first, then AniList)
 async function animeDetails(id) {
     const text = String(id);
     if (text.startsWith("al-")) {
@@ -455,6 +494,7 @@ async function animeDetails(id) {
     }
 }
 
+// Gets one anime's info, characters, and similar anime from Jikan
 async function jikanDetails(malId) {
     const base = "https://api.jikan.moe/v4/anime/" + encodeURIComponent(malId);
     const a = (await getJSONWithTimeout(base + "/full", 3000)).data;
@@ -518,6 +558,7 @@ async function jikanDetails(malId) {
     };
 }
 
+// The fields we ask AniList for on an anime's title page
 const ANILIST_DETAIL_QUERY = `
 query ($id: Int, $idMal: Int) {
   Media(id: $id, idMal: $idMal, type: ANIME) {
@@ -546,6 +587,7 @@ query ($id: Int, $idMal: Int) {
   }
 }`;
 
+// Gets one anime's info, characters, and similar anime from AniList
 async function anilistDetails(variables) {
     const response = await fetch("https://graphql.anilist.co", {
         method: "POST",
@@ -592,6 +634,7 @@ async function anilistDetails(variables) {
     };
 }
 
+// Picks the right details function for a movie, game, or anime
 function getDetails(type, id) {
     if (type === "movie") return tmdbDetails(id);
     if (type === "game") return rawgDetails(id);
