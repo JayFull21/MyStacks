@@ -1,3 +1,4 @@
+/* DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 */
 /* js/recommend.js - personal recommendations based on your stack
    Needs: Supabase library -> js/auth.js -> js/api.js -> js/stacks.js -> js/recommend.js
 
@@ -214,7 +215,7 @@ const REC_SECTIONS = [
 
 function recNote(container, html) {
     const p = document.createElement("p");
-    p.className = "center muted rec-note";
+    p.className = "text-body-secondary mb-3";
     p.innerHTML = html;
     container.appendChild(p);
 }
@@ -274,14 +275,14 @@ async function loadRecommendations() {
         const wrap = document.createElement("section");
         wrap.className = "rec-section";
         const h2 = document.createElement("h2");
-        h2.className = "section-title";
+        h2.className = "section-title mb-1";
         h2.textContent = section.label + " For You";
         wrap.appendChild(h2);
         const notes = document.createElement("div");
         notes.className = "rec-notes";
         wrap.appendChild(notes);
         const grid = document.createElement("div");
-        grid.className = "card-grid media-grid";
+        grid.className = GRID_CLASS;
         wrap.appendChild(grid);
         root.appendChild(wrap);
         fillSection(section, wrap);

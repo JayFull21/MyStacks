@@ -1,3 +1,4 @@
+-- DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026
 -- MyStacks: community stats for a title (like Letterboxd's "watched by / liked by / average rating")
 -- Paste this whole file into Supabase -> SQL Editor -> New query, then click Run.
 --

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 -->
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Use | MyStacks</title>
+    <meta name="description" content="MyStacks terms of use, privacy, and data sources.">
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,700;1,9..144,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Navigation: Bootstrap navbar. Collapses into a menu button on small screens. -->
+    <nav class="navbar navbar-expand-lg sticky-top site-nav">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+                <img src="images/logo.svg" alt="MyStacks logo" width="34" height="34">
+                <span>MyStacks</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <!-- 2-tier navigation: Movies, Games, and Anime sit under Stacks -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Stacks</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="movies.html">Movies</a></li>
+                            <li><a class="dropdown-item" href="games.html">Games</a></li>
+                            <li><a class="dropdown-item" href="anime.html">Anime</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="recommendations.html">For You</a></li>
+                    <li class="nav-item"><a class="nav-link" href="profile.html">Profile</a></li>
+                    <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+                </ul>
+                <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                    <li class="nav-item" data-auth="out"><a class="nav-link" href="login.html">Login</a></li>
+                    <li class="nav-item" data-auth="out"><a class="btn btn-primary btn-sm px-3" href="register.html">Register</a></li>
+                    <li class="nav-item dropdown d-none" data-auth="in">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span id="nav-username">Account</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-lg-end">
+                            <li><a class="dropdown-item" href="profile.html">My Profile</a></li>
+                            <li><a class="dropdown-item" href="recommendations.html">My Recommendations</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="logout.html">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <header class="page-header">
+        <div class="container">
+            <h1>Terms of Use &amp; Privacy</h1>
+            <p class="lead">The simple rules for using MyStacks and how your data is handled.</p>
+        </div>
+    </header>
+    <main class="flex-grow-1">
+        <div class="container py-4">
+            <div class="row g-4">
+                <aside class="col-12 col-lg-3">
+                    <nav class="card sticky-lg-top" style="top: 90px;" aria-label="On this page">
+                        <div class="card-body">
+                            <h2 class="h6 text-uppercase text-body-secondary">On this page</h2>
+                            <ul class="nav flex-column small">
+                                <li class="nav-item"><a class="nav-link px-0" href="#terms">Terms of Use</a></li>
+                                <li class="nav-item"><a class="nav-link px-0" href="#accounts">Accounts</a></li>
+                                <li class="nav-item"><a class="nav-link px-0" href="#privacy">Privacy</a></li>
+                                <li class="nav-item"><a class="nav-link px-0" href="#credits">Data Sources</a></li>
+                            </ul>
+                        </div>
+                    </nav>
+                </aside>
+                <article class="col-12 col-lg-9">
+                    <div class="card">
+                        <div class="card-body p-4 p-md-5">
+                            <p class="text-body-secondary small">Last updated December 1, 2026</p>
+
+                            <section id="terms" class="mb-5">
+                                <h2 class="h4">Terms of Use</h2>
+                                <p>MyStacks is a student project built for IS117 at NJIT. By using the site, you agree to use it for personal, non-commercial tracking of the movies, games, and anime you enjoy.</p>
+                                <p>Please don't try to access other people's accounts, overload the site with automated requests, or upload anything harmful. We may remove accounts that break these rules.</p>
+                                <p>MyStacks is provided "as is" without guarantees. Title details can change or be unavailable when an outside data source is down.</p>
+                            </section>
+
+                            <section id="accounts" class="mb-5">
+                                <h2 class="h4">Accounts</h2>
+                                <p>You need an email address and password to create an account. Keep your password private; you're responsible for activity on your account. You can change your username or password at any time from your <a href="profile.html">Profile</a>.</p>
+                            </section>
+
+                            <section id="privacy" class="mb-5">
+                                <h2 class="h4">Privacy</h2>
+                                <p>We store your email, username, and the titles you like, rate, or track. Accounts are handled by <a href="https://supabase.com/" target="_blank" rel="noopener">Supabase</a>, which stores passwords securely hashed, so we never see them.</p>
+                                <p>Your stack is private: database rules only let you read and change your own entries. Title pages show only anonymous totals, such as how many members liked a title, never who liked it.</p>
+                                <p>We don't sell your information or show ads. To delete your account, send a request through the <a href="contact.html">Contact</a> page.</p>
+                            </section>
+
+                            <section id="credits">
+                                <h2 class="h4">Data Sources</h2>
+                                <ul>
+                                    <li>Movie data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</li>
+                                    <li>Game data and images from <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a>.</li>
+                                    <li>Anime data from <a href="https://jikan.moe/" target="_blank" rel="noopener">Jikan</a> (MyAnimeList) and <a href="https://anilist.co/" target="_blank" rel="noopener">AniList</a>.</li>
+                                </ul>
+                                <p class="mb-0">All titles, posters, and artwork belong to their respective owners.</p>
+                            </section>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </main>
+    <!-- Sticky footer: the body is a flex column and the footer uses mt-auto -->
+    <footer class="site-footer mt-auto py-4">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-12 col-md-6 text-center text-md-start">
+                    <a class="d-inline-flex align-items-center gap-2 mb-1 text-white fw-bold" href="index.html">
+                        <img src="images/logo.svg" alt="MyStacks logo" width="24" height="24"> MyStacks
+                    </a>
+                    <p class="small mb-0">&copy; 2026 Johnathan Fullman &middot; IS117-011 &middot; All rights reserved.</p>
+                </div>
+                <div class="col-12 col-md-6">
+                    <ul class="nav justify-content-center justify-content-md-end small">
+                        <li class="nav-item"><a class="nav-link px-2" href="terms.html">Terms of Use</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" href="terms.html#privacy">Privacy</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" href="contact.html">Contact</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" href="https://github.com/JayFull21" target="_blank" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

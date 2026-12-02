@@ -1,3 +1,4 @@
+/* DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 */
 /* MyStacks API helper
    Same idea as the IT202 API integration: call an endpoint with a key,
    get JSON back, and map the fields we need onto the page.
@@ -41,7 +42,9 @@ function mapTmdb(results) {
             meta: (m.release_date ? m.release_date.slice(0, 4) : "N/A") +
                   " | Rating " + (m.vote_average ? m.vote_average.toFixed(1) : "-") + "/10",
             link: titleLink("movie", m.id),
-            source: "https://www.themoviedb.org/movie/" + m.id
+            source: "https://www.themoviedb.org/movie/" + m.id,
+            backdrop: m.backdrop_path ? TMDB_BACKDROP + m.backdrop_path : "",
+            year: m.release_date ? m.release_date.slice(0, 4) : ""
         };
     });
 }
@@ -215,16 +218,22 @@ async function jikanSearch(query) {
 }
 
 // ---------- 6. Drawing the cards ----------
+// Bootstrap grid: 2 cards per row on phones, up to 5 on wide screens.
+const GRID_CLASS = "row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-5 g-3 media-grid";
+
 // Uses textContent instead of innerHTML for API text, so nothing from the API runs as code.
-// The card is a <div>: the cover, title, and info link to the title page,
+// Each item is a Bootstrap card: the cover and info link to our title page,
 // and the like / rating / status controls (js/stacks.js) sit underneath.
 function renderCards(container, items) {
     container.innerHTML = "";
     if (items.length === 0) {
-        container.innerHTML = '<p class="center muted">No results found.</p>';
+        showMessage(container, "No results found.");
         return;
     }
     items.forEach(function (item) {
+        const col = document.createElement("div");
+        col.className = "col";
+
         const card = document.createElement("div");
         card.className = "card media-card";
 
@@ -234,29 +243,37 @@ function renderCards(container, items) {
 
         if (item.image) {
             const img = document.createElement("img");
+            img.className = "card-img-top";
             img.src = item.image;
             img.alt = item.title + " cover";
             img.loading = "lazy";
             link.appendChild(img);
         }
 
-        const title = document.createElement("h2");
-        title.textContent = item.title;
-        link.appendChild(title);
+        const body = document.createElement("div");
+        body.className = "card-body";
 
-        const meta = document.createElement("p");
-        meta.className = "muted";
-        meta.textContent = item.meta;
-        link.appendChild(meta);
+        const title = document.createElement("h3");
+        title.className = "card-title";
+        title.textContent = item.title;
+        body.appendChild(title);
+
+        if (item.meta) {
+            const meta = document.createElement("p");
+            meta.className = "card-meta";
+            meta.textContent = item.meta;
+            body.appendChild(meta);
+        }
 
         // Recommendations say why a title was picked
         if (item.reason) {
             const reason = document.createElement("p");
             reason.className = "reason";
             reason.textContent = item.reason;
-            link.appendChild(reason);
+            body.appendChild(reason);
         }
 
+        link.appendChild(body);
         card.appendChild(link);
 
         // Like / rate / status buttons, only on pages that load js/stacks.js
@@ -264,14 +281,15 @@ function renderCards(container, items) {
             addStackControls(card, item);
         }
 
-        container.appendChild(card);
+        col.appendChild(card);
+        container.appendChild(col);
     });
 }
 
 function showMessage(container, text) {
     container.innerHTML = "";
     const p = document.createElement("p");
-    p.className = "center muted";
+    p.className = "col-12 w-100 text-center text-body-secondary py-4 mb-0";
     p.textContent = text;
     container.appendChild(p);
 }

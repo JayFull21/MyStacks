@@ -1,3 +1,4 @@
+/* DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 */
 // js/auth.js - MyStacks accounts (Supabase)
 // Load order on a page:
 //   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -23,16 +24,13 @@ function friendlyError(error) {
     return msg;
 }
 
-// Show a success or error message in an element on the page
+// Show a success or error message in an element on the page as a Bootstrap alert
 // (named showAuthMessage so it doesn't clash with showMessage in js/api.js)
 function showAuthMessage(el, text, ok) {
     el.textContent = text;
+    el.className = "alert " + (ok ? "alert-success" : "alert-danger");
+    el.setAttribute("role", "alert");
     el.style.display = "block";
-    el.style.padding = "10px";
-    el.style.margin = "10px 0";
-    el.style.borderRadius = "6px";
-    el.style.border = ok ? "1px solid #2e7d32" : "1px solid #c62828";
-    el.style.color = ok ? "#2e7d32" : "#c62828";
 }
 
 async function registerUser(username, email, password) {
@@ -91,6 +89,28 @@ async function updateUsername(user, newUsername) {
         throw new Error(friendlyError(error));
     }
 }
+
+// Navbar: show Login/Register when logged out, the username menu when logged in.
+// Elements use data-auth="in" or data-auth="out".
+async function setupNav() {
+    const user = await getCurrentUser();
+    document.querySelectorAll("[data-auth]").forEach(function (node) {
+        const show = node.dataset.auth === (user ? "in" : "out");
+        node.classList.toggle("d-none", !show);
+    });
+    if (!user) return;
+    const name = document.getElementById("nav-username");
+    if (!name) return;
+    name.textContent = user.email ? user.email.split("@")[0] : "Account";
+    try {
+        const profile = await getProfile(user);
+        if (profile && profile.username) name.textContent = profile.username;
+    } catch (err) {
+        // Keep the email name if the profile can't load
+    }
+}
+
+document.addEventListener("DOMContentLoaded", setupNav);
 
 async function updatePassword(newPassword) {
     const { error } = await sb.auth.updateUser({ password: newPassword });

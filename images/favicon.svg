@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MyStacks logo">
+  <!-- DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 -->
+  <rect x="4" y="4" width="56" height="56" rx="8" fill="#15130f" stroke="#e2b04a" stroke-width="2"/>
+  <!-- stacked reels / tickets -->
+  <rect x="14" y="40" width="36" height="8" rx="2" fill="#7a5a22"/>
+  <rect x="12" y="29" width="40" height="8" rx="2" fill="#b8892f"/>
+  <rect x="10" y="18" width="44" height="8" rx="2" fill="#e2b04a"/>
+  <g fill="#15130f">
+    <rect x="14" y="20.5" width="3" height="3" rx="0.5"/><rect x="21" y="20.5" width="3" height="3" rx="0.5"/>
+    <rect x="40" y="20.5" width="3" height="3" rx="0.5"/><rect x="47" y="20.5" width="3" height="3" rx="0.5"/>
+  </g>
+  <path d="M29 19.5 L36 22 L29 24.5 Z" fill="#15130f"/>
+</svg>

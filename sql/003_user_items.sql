@@ -1,3 +1,4 @@
+-- DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026
 -- MyStacks: each user's saved movies, games, and anime
 -- Paste this whole file into Supabase -> SQL Editor -> New query, then click Run.
 --

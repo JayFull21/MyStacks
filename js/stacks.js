@@ -1,3 +1,4 @@
+/* DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 */
 /* js/stacks.js - likes, ratings, and statuses for MyStacks
    Needs (in this order on the page):
      Supabase library -> js/auth.js -> js/api.js (Discover pages only) -> js/stacks.js
@@ -137,7 +138,7 @@ function addStackControls(card, item) {
 
     const like = document.createElement("button");
     like.type = "button";
-    like.className = "like-btn";
+    like.className = "btn like-btn";
     top.appendChild(like);
 
     const stars = document.createElement("span");
@@ -156,7 +157,7 @@ function addStackControls(card, item) {
     box.appendChild(top);
 
     const select = document.createElement("select");
-    select.className = "status-select";
+    select.className = "form-select form-select-sm status-select";
     select.setAttribute("aria-label", "Status");
     const blank = document.createElement("option");
     blank.value = "";
@@ -232,7 +233,7 @@ function renderStackTable(container, countEl, type) {
         if (!stackUser) {
             if (countEl) countEl.textContent = "0";
             const p = document.createElement("p");
-            p.className = "center muted";
+            p.className = "text-center text-body-secondary py-3 mb-0";
             p.innerHTML = '<a href="login.html">Log in</a> to start building your stack.';
             container.appendChild(p);
             return;
@@ -241,14 +242,14 @@ function renderStackTable(container, countEl, type) {
         if (countEl) countEl.textContent = items.length;
         if (items.length === 0) {
             const p = document.createElement("p");
-            p.className = "center muted";
+            p.className = "text-center text-body-secondary py-3 mb-0";
             p.textContent = "Your stack is empty. Like, rate, or set a status on something below.";
             container.appendChild(p);
             return;
         }
 
         const table = document.createElement("table");
-        table.className = "table";
+        table.className = "table table-hover align-middle mb-0";
         table.innerHTML = "<thead><tr><th>Title</th><th>Status</th><th>My Rating</th>" +
                           "<th>Liked</th><th>Date Added</th></tr></thead>";
         const body = document.createElement("tbody");
@@ -267,7 +268,8 @@ function renderStackTable(container, countEl, type) {
             const status = document.createElement("td");
             if (row.status) {
                 const badge = document.createElement("span");
-                badge.className = "badge " + STATUS_BADGE[row.status];
+                badge.className = "badge rounded-pill " + STATUS_BADGE[row.status] +
+                                  (row.status === "in_progress" ? " text-dark" : "");
                 badge.textContent = STATUS_LABELS[row.media_type][row.status];
                 status.appendChild(badge);
             } else {
@@ -296,7 +298,7 @@ function renderStackTable(container, countEl, type) {
     }
 
     stackViews.push(draw);
-    container.innerHTML = '<p class="center muted">Loading your stack...</p>';
+    container.innerHTML = '<p class="text-center text-body-secondary py-3 mb-0">Loading your stack...</p>';
     loadMyStack().then(draw);
 }
 
@@ -321,15 +323,23 @@ function renderProfileStacks(options) {
             ["Completed", all.filter(function (r) { return r.status === "completed"; }).length],
             ["Avg Rating", avg === "-" ? "-" : avg + " ★"]
         ].forEach(function (pair) {
+            const col = document.createElement("div");
+            col.className = "col-6 col-md-3";
             const box = document.createElement("div");
-            box.className = "stat";
-            const num = document.createElement("strong");
+            box.className = "card stat-card text-center h-100";
+            const body = document.createElement("div");
+            body.className = "card-body py-3";
+            const num = document.createElement("div");
+            num.className = "stat-number";
             num.textContent = pair[1];
-            const label = document.createElement("span");
+            const label = document.createElement("div");
+            label.className = "stat-label";
             label.textContent = pair[0];
-            box.appendChild(num);
-            box.appendChild(label);
-            stats.appendChild(box);
+            body.appendChild(num);
+            body.appendChild(label);
+            box.appendChild(body);
+            col.appendChild(box);
+            stats.appendChild(col);
         });
 
         const filter = filterSelect.value;
@@ -342,7 +352,7 @@ function renderProfileStacks(options) {
         grid.innerHTML = "";
         if (items.length === 0) {
             const p = document.createElement("p");
-            p.className = "center muted";
+            p.className = "col-12 w-100 text-center text-body-secondary py-4 mb-0";
             p.innerHTML = all.length === 0
                 ? 'Nothing here yet. Browse <a href="movies.html">Movies</a>, <a href="games.html">Games</a>, or <a href="anime.html">Anime</a> to start your stack.'
                 : "Nothing matches this filter.";
@@ -351,6 +361,8 @@ function renderProfileStacks(options) {
         }
 
         items.forEach(function (row) {
+            const col = document.createElement("div");
+            col.className = "col";
             const card = document.createElement("div");
             card.className = "card media-card";
 
@@ -359,19 +371,24 @@ function renderProfileStacks(options) {
             link.href = stackTitleLink(row.media_type, row.external_id);
             if (row.image_url) {
                 const img = document.createElement("img");
+                img.className = "card-img-top";
                 img.src = row.image_url;
                 img.alt = row.title + " cover";
                 img.loading = "lazy";
                 link.appendChild(img);
             }
-            const title = document.createElement("h2");
+            const body = document.createElement("div");
+            body.className = "card-body";
+            const title = document.createElement("h3");
+            title.className = "card-title";
             title.textContent = row.title;
-            link.appendChild(title);
+            body.appendChild(title);
 
             const type = document.createElement("p");
-            type.className = "muted";
+            type.className = "card-meta";
             type.textContent = TYPE_NAMES[row.media_type];
-            link.appendChild(type);
+            body.appendChild(type);
+            link.appendChild(body);
             card.appendChild(link);
 
             addStackControls(card, {
@@ -380,7 +397,8 @@ function renderProfileStacks(options) {
                 title: row.title,
                 image: row.image_url
             });
-            grid.appendChild(card);
+            col.appendChild(card);
+            grid.appendChild(col);
         });
     }
 
@@ -394,6 +412,6 @@ function renderProfileStacks(options) {
     filterSelect.addEventListener("change", draw);
 
     stackViews.push(draw);
-    grid.innerHTML = '<p class="center muted">Loading your stacks...</p>';
+    grid.innerHTML = '<p class="col-12 w-100 text-center text-body-secondary py-4 mb-0">Loading your stacks...</p>';
     loadMyStack().then(draw);
 }

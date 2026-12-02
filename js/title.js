@@ -1,3 +1,4 @@
+/* DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 */
 /* js/title.js - the page for a single movie, game, or anime (title.html?type=movie&id=550)
    Shows the info from the API plus your like / rating / status, like a Letterboxd film page.
    Needs: Supabase library -> js/auth.js -> js/api.js -> js/stacks.js -> js/title.js
@@ -44,7 +45,7 @@ async function showCommunity(box, type, id) {
             : "No ratings yet"
     ];
     parts.forEach(function (text) {
-        box.appendChild(el("span", "community-stat", text));
+        box.appendChild(el("span", "", text));
     });
 }
 
@@ -52,7 +53,7 @@ function renderTitle(root, d) {
     root.innerHTML = "";
     document.title = d.title + " | MyStacks";
 
-    const back = el("a", "back-link", "← Back to " + PAGE_NAMES[d.type]);
+    const back = el("a", "back-link", "\u2190 Back to " + PAGE_NAMES[d.type]);
     back.href = PAGE_FILES[d.type];
     root.appendChild(back);
 
@@ -60,80 +61,95 @@ function renderTitle(root, d) {
     if (d.backdrop) {
         const hero = el("div", "title-hero");
         hero.style.backgroundImage = 'url("' + encodeURI(d.backdrop) + '")';
+        hero.setAttribute("role", "img");
+        hero.setAttribute("aria-label", d.title + " banner");
         root.appendChild(hero);
     }
 
-    const layout = el("div", "title-layout" + (d.backdrop ? " has-hero" : ""));
+    // Bootstrap grid: poster on the left, info on the right (stacked on phones)
+    const row = el("div", "row g-4 title-body" + (d.backdrop ? " has-hero" : " mt-1"));
 
-    const posterCol = el("div", "title-poster");
+    const posterCol = el("div", "col-12 col-md-4 col-lg-3 title-poster");
     if (d.poster) {
-        const img = el("img");
+        const img = el("img", "img-fluid");
         img.src = d.poster;
         img.alt = d.title + " cover";
         posterCol.appendChild(img);
     }
-    layout.appendChild(posterCol);
+    row.appendChild(posterCol);
 
-    const info = el("div", "title-info");
-    const h1 = el("h1", "title-name", d.title + " ");
+    const info = el("div", "col-12 col-md-8 col-lg-9");
+    const h1 = el("h1", "display-6 mb-1", d.title + " ");
     if (d.year) h1.appendChild(el("span", "title-year", d.year));
     info.appendChild(h1);
-    if (d.tagline) info.appendChild(el("p", "title-tagline", d.tagline));
+    if (d.tagline) info.appendChild(el("p", "title-tagline mb-2", d.tagline));
 
     if (d.genres.length) {
-        const chips = el("div", "genre-chips");
-        d.genres.forEach(function (g) { chips.appendChild(el("span", "chip", g)); });
+        const chips = el("div", "d-flex flex-wrap gap-2 my-3");
+        d.genres.forEach(function (g) {
+            chips.appendChild(el("span", "badge rounded-pill text-bg-dark border border-secondary-subtle fw-normal", g));
+        });
         info.appendChild(chips);
     }
 
-    // Your like / rating / status
-    const actions = el("div", "title-actions");
-    actions.appendChild(el("p", "title-actions-label", "Your stack"));
-    addStackControls(actions, { type: d.type, id: d.id, title: d.title, image: d.poster });
+    const split = el("div", "row g-4");
+
+    // Your like / rating / status in a Bootstrap card
+    const left = el("div", "col-12 col-lg-5");
+    const actions = el("div", "card title-actions");
+    const actionsBody = el("div", "card-body");
+    actionsBody.appendChild(el("p", "text-uppercase small text-body-secondary fw-semibold mb-2", "Your stack"));
+    addStackControls(actionsBody, { type: d.type, id: d.id, title: d.title, image: d.poster });
     if (!stackUser) {
-        const hint = el("p", "muted small");
+        const hint = el("p", "small text-body-secondary mt-2 mb-0");
         hint.innerHTML = '<a href="login.html">Log in</a> to like, rate, and track this.';
-        actions.appendChild(hint);
+        actionsBody.appendChild(hint);
     }
-    info.appendChild(actions);
+    actions.appendChild(actionsBody);
+    left.appendChild(actions);
 
     // What everyone on MyStacks thinks
-    const community = el("div", "community");
-    info.appendChild(community);
+    const community = el("div", "d-flex flex-wrap gap-3 small text-body-secondary mt-3");
+    left.appendChild(community);
     showCommunity(community, d.type, d.id);
     stackViews.push(function () { showCommunity(community, d.type, d.id); });
+    split.appendChild(left);
+
+    // Facts table
+    const right = el("div", "col-12 col-lg-7");
+    const facts = d.facts.filter(function (f) { return f[1]; });
+    if (facts.length) {
+        const dl = el("dl", "row title-facts mb-2");
+        facts.forEach(function (f) {
+            dl.appendChild(el("dt", "col-5 col-sm-4", f[0]));
+            dl.appendChild(el("dd", "col-7 col-sm-8", f[1]));
+        });
+        right.appendChild(dl);
+    }
+    const source = el("a", "btn btn-sm btn-outline-primary", "View on " + d.sourceName + " \u2197");
+    source.href = d.sourceUrl;
+    source.target = "_blank";
+    source.rel = "noopener";
+    right.appendChild(source);
+    split.appendChild(right);
+    info.appendChild(split);
 
     if (d.overview) {
-        const overview = el("div", "title-overview");
+        const overview = el("div", "title-overview mt-4");
+        overview.appendChild(el("h2", "h5", "Overview"));
         d.overview.split(/\n+/).forEach(function (para) {
             if (para.trim()) overview.appendChild(el("p", "", para.trim()));
         });
         info.appendChild(overview);
     }
 
-    const facts = d.facts.filter(function (f) { return f[1]; });
-    if (facts.length) {
-        const dl = el("dl", "title-facts");
-        facts.forEach(function (f) {
-            dl.appendChild(el("dt", "", f[0]));
-            dl.appendChild(el("dd", "", f[1]));
-        });
-        info.appendChild(dl);
-    }
+    row.appendChild(info);
+    root.appendChild(row);
 
-    const source = el("a", "source-link", "View on " + d.sourceName + " ↗");
-    source.href = d.sourceUrl;
-    source.target = "_blank";
-    source.rel = "noopener";
-    info.appendChild(source);
-
-    layout.appendChild(info);
-    root.appendChild(layout);
-
-    // Trailer (YouTube, privacy-friendly embed)
+    // Trailer (YouTube, privacy-friendly embed), using Bootstrap's ratio helper
     if (d.trailer) {
         root.appendChild(sectionTitle("Trailer"));
-        const wrap = el("div", "trailer");
+        const wrap = el("div", "ratio ratio-16x9 rounded-4 overflow-hidden");
         const frame = el("iframe");
         frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(d.trailer);
         frame.title = d.title + " trailer";
@@ -147,21 +163,23 @@ function renderTitle(root, d) {
     // Cast / characters
     if (d.people.length) {
         root.appendChild(sectionTitle(d.peopleLabel));
-        const grid = el("div", "people-grid");
+        const grid = el("div", "row row-cols-3 row-cols-sm-4 row-cols-md-5 row-cols-lg-6 g-3");
         d.people.forEach(function (p) {
-            const person = el("div", "person");
+            const col = el("div", "col");
+            const person = el("div", "person text-center small");
             if (p.image) {
-                const img = el("img");
+                const img = el("img", "mb-2");
                 img.src = p.image;
                 img.alt = p.name;
                 img.loading = "lazy";
                 person.appendChild(img);
             } else {
-                person.appendChild(el("div", "person-blank", p.name.charAt(0)));
+                person.appendChild(el("div", "person-blank mb-2", p.name.charAt(0)));
             }
-            person.appendChild(el("strong", "", p.name));
-            if (p.role) person.appendChild(el("span", "muted", p.role));
-            grid.appendChild(person);
+            person.appendChild(el("div", "fw-semibold", p.name));
+            if (p.role) person.appendChild(el("div", "text-body-secondary", p.role));
+            col.appendChild(person);
+            grid.appendChild(col);
         });
         root.appendChild(grid);
     }
@@ -169,13 +187,15 @@ function renderTitle(root, d) {
     // Game screenshots
     if (d.screenshots.length) {
         root.appendChild(sectionTitle("Screenshots"));
-        const shots = el("div", "screenshots");
+        const shots = el("div", "row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 screenshots");
         d.screenshots.forEach(function (src) {
-            const img = el("img");
+            const col = el("div", "col");
+            const img = el("img", "img-fluid");
             img.src = src;
             img.alt = d.title + " screenshot";
             img.loading = "lazy";
-            shots.appendChild(img);
+            col.appendChild(img);
+            shots.appendChild(col);
         });
         root.appendChild(shots);
     }
@@ -183,7 +203,7 @@ function renderTitle(root, d) {
     // More like this (each card has its own like / rate / status)
     if (d.similar.length) {
         root.appendChild(sectionTitle("More Like This"));
-        const grid = el("div", "card-grid media-grid");
+        const grid = el("div", GRID_CLASS);
         root.appendChild(grid);
         renderCards(grid, d.similar);
     }
@@ -200,18 +220,18 @@ async function loadTitlePage() {
     const id = params.get("id");
 
     if (!PAGE_NAMES[type] || !id) {
-        root.innerHTML = '<p class="center muted">That title wasn\'t found. Try <a href="movies.html">Movies</a>, <a href="games.html">Games</a>, or <a href="anime.html">Anime</a>.</p>';
+        root.innerHTML = '<p class="text-center text-body-secondary py-5">That title wasn\'t found. Try <a href="movies.html">Movies</a>, <a href="games.html">Games</a>, or <a href="anime.html">Anime</a>.</p>';
         return;
     }
 
-    root.innerHTML = '<p class="center muted">Loading...</p>';
+    root.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
     try {
         await loadMyStack();
         const details = await getDetails(type, id);
         renderTitle(root, details);
     } catch (err) {
         root.innerHTML = "";
-        const p = el("p", "center muted", "Couldn't load this title: " + err.message);
+        const p = el("div", "alert alert-danger", "Couldn't load this title: " + err.message);
         root.appendChild(p);
         const back = el("a", "back-link", "← Back to " + PAGE_NAMES[type]);
         back.href = PAGE_FILES[type];

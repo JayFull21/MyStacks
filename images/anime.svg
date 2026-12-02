@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Speech bubble with a star illustration">
+  <!-- DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 -->
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.15" r="0.8">
+      <stop offset="0" stop-color="#5a1f24" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#0c0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  <rect x="16" y="16" width="608" height="328" fill="none" stroke="#e2b04a" stroke-opacity="0.35"/>
+  <g transform="translate(200 70)">
+    <path d="M20 40 h200 a30 30 0 0 1 30 30 v100 a30 30 0 0 1 -30 30 h-120 l-50 40 v-40 h-30 a30 30 0 0 1 -30 -30 v-100 a30 30 0 0 1 30 -30z" fill="#f3e9d8"/>
+    <path d="M120 70 l14 38 40 2 -32 24 12 40 -34 -23 -34 23 12 -40 -32 -24 40 -2z" fill="#e2b04a"/>
+    <path d="M250 10 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#e2b04a"/></g>
+</svg>

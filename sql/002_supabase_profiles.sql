@@ -1,3 +1,4 @@
+-- DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026
 -- MyStacks: profiles table for Supabase
 -- Paste this whole file into Supabase -> SQL Editor -> New query, then click Run.
 -- Supabase stores emails and hashed passwords itself (Authentication -> Users).

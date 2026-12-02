@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A spotlight shining on rows of film frames">
+  <!-- DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 -->
+  <defs>
+    <radialGradient id="spot" cx="0.72" cy="0" r="0.75">
+      <stop offset="0" stop-color="#e2b04a" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#7a5a22" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#0c0b0a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0cd7f" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f0cd7f" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2e22"/><stop offset="1" stop-color="#1a1510"/></linearGradient>
+    <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2020"/><stop offset="1" stop-color="#1c1010"/></linearGradient>
+    <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2e2e"/><stop offset="1" stop-color="#0f1515"/></linearGradient>
+    <linearGradient id="f4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4320"/><stop offset="1" stop-color="#211a0e"/></linearGradient>
+  </defs>
+  <rect width="1600" height="700" fill="#0c0b0a"/>
+  <rect width="1600" height="700" fill="url(#spot)"/>
+  <!-- light beam -->
+  <path d="M1110 0 L1290 0 L1560 700 L860 700 Z" fill="url(#beam)"/>
+  <!-- two diagonal film strips -->
+  <g transform="rotate(-10 1100 330)">
+    <rect x="600" y="150" width="1200" height="190" fill="#15130f" stroke="#2e2922"/>
+    <g fill="#0c0b0a">
+      <rect x="620" y="160" width="22" height="14" rx="2"/><rect x="680" y="160" width="22" height="14" rx="2"/><rect x="740" y="160" width="22" height="14" rx="2"/><rect x="800" y="160" width="22" height="14" rx="2"/><rect x="860" y="160" width="22" height="14" rx="2"/><rect x="920" y="160" width="22" height="14" rx="2"/><rect x="980" y="160" width="22" height="14" rx="2"/><rect x="1040" y="160" width="22" height="14" rx="2"/><rect x="1100" y="160" width="22" height="14" rx="2"/><rect x="1160" y="160" width="22" height="14" rx="2"/><rect x="1220" y="160" width="22" height="14" rx="2"/><rect x="1280" y="160" width="22" height="14" rx="2"/><rect x="1340" y="160" width="22" height="14" rx="2"/><rect x="1400" y="160" width="22" height="14" rx="2"/><rect x="1460" y="160" width="22" height="14" rx="2"/><rect x="1520" y="160" width="22" height="14" rx="2"/><rect x="1580" y="160" width="22" height="14" rx="2"/><rect x="1640" y="160" width="22" height="14" rx="2"/><rect x="1700" y="160" width="22" height="14" rx="2"/>
+      <rect x="620" y="316" width="22" height="14" rx="2"/><rect x="680" y="316" width="22" height="14" rx="2"/><rect x="740" y="316" width="22" height="14" rx="2"/><rect x="800" y="316" width="22" height="14" rx="2"/><rect x="860" y="316" width="22" height="14" rx="2"/><rect x="920" y="316" width="22" height="14" rx="2"/><rect x="980" y="316" width="22" height="14" rx="2"/><rect x="1040" y="316" width="22" height="14" rx="2"/><rect x="1100" y="316" width="22" height="14" rx="2"/><rect x="1160" y="316" width="22" height="14" rx="2"/><rect x="1220" y="316" width="22" height="14" rx="2"/><rect x="1280" y="316" width="22" height="14" rx="2"/><rect x="1340" y="316" width="22" height="14" rx="2"/><rect x="1400" y="316" width="22" height="14" rx="2"/><rect x="1460" y="316" width="22" height="14" rx="2"/><rect x="1520" y="316" width="22" height="14" rx="2"/><rect x="1580" y="316" width="22" height="14" rx="2"/><rect x="1640" y="316" width="22" height="14" rx="2"/><rect x="1700" y="316" width="22" height="14" rx="2"/>
+    </g>
+    <rect x="640" y="186" width="160" height="120" fill="url(#f1)"/>
+    <rect x="820" y="186" width="160" height="120" fill="url(#f2)"/>
+    <rect x="1000" y="186" width="160" height="120" fill="url(#f4)"/>
+    <rect x="1180" y="186" width="160" height="120" fill="url(#f3)"/>
+    <rect x="1360" y="186" width="160" height="120" fill="url(#f1)"/>
+    <rect x="1540" y="186" width="160" height="120" fill="url(#f2)"/>
+  </g>
+  <g transform="rotate(-10 1100 330)" opacity="0.6">
+    <rect x="700" y="430" width="1100" height="170" fill="#15130f" stroke="#2e2922"/>
+    <rect x="730" y="455" width="140" height="120" fill="url(#f3)"/>
+    <rect x="890" y="455" width="140" height="120" fill="url(#f4)"/>
+    <rect x="1050" y="455" width="140" height="120" fill="url(#f2)"/>
+    <rect x="1210" y="455" width="140" height="120" fill="url(#f1)"/>
+    <rect x="1370" y="455" width="140" height="120" fill="url(#f3)"/>
+    <rect x="1530" y="455" width="140" height="120" fill="url(#f4)"/>
+  </g>
+  <!-- gold stars like a marquee -->
+  <g fill="#e2b04a">
+    <path d="M1190 560 l9 18 20 3 -14 14 3 20 -18 -9 -18 9 3 -20 -14 -14 20 -3z"/>
+    <path d="M1460 90 l6 12 13 2 -9 9 2 13 -12 -6 -12 6 2 -13 -9 -9 13 -2z" opacity="0.8"/>
+  </g>
+</svg>

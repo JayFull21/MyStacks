@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Game controller illustration">
+  <!-- DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 -->
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.15" r="0.8">
+      <stop offset="0" stop-color="#1f3a3a" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#0c0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  <rect x="16" y="16" width="608" height="328" fill="none" stroke="#e2b04a" stroke-opacity="0.35"/>
+  <g transform="translate(170 110)">
+    <path d="M60 20 h180 c40 0 60 40 60 90 0 50 -20 80 -45 80 -25 0 -40 -35 -60 -35 h-110 c-20 0 -35 35 -60 35 -25 0 -45 -30 -45 -80 0 -50 20 -90 60 -90z" fill="#f3e9d8"/>
+    <rect x="62" y="70" width="16" height="56" rx="3" fill="#15130f"/><rect x="42" y="90" width="56" height="16" rx="3" fill="#15130f"/>
+    <circle cx="220" cy="80" r="11" fill="#e2b04a"/><circle cx="246" cy="104" r="11" fill="#e2b04a"/>
+    <circle cx="194" cy="104" r="11" fill="#e2b04a"/><circle cx="220" cy="128" r="11" fill="#e2b04a"/></g>
+</svg>

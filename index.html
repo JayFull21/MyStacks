@@ -1,25 +1,216 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 -->
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome | MyStacks</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>Home | MyStacks</title>
+    <meta name="description" content="MyStacks: track, rate, and discover movies, games, and anime in one place.">
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,700;1,9..144,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Navigation: Bootstrap navbar. Collapses into a menu button on small screens. -->
+    <nav class="navbar navbar-expand-lg sticky-top site-nav">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+                <img src="images/logo.svg" alt="MyStacks logo" width="34" height="34">
+                <span>MyStacks</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link active" href="index.html" aria-current="page">Home</a></li>
+                    <!-- 2-tier navigation: Movies, Games, and Anime sit under Stacks -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Stacks</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="movies.html">Movies</a></li>
+                            <li><a class="dropdown-item" href="games.html">Games</a></li>
+                            <li><a class="dropdown-item" href="anime.html">Anime</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="recommendations.html">For You</a></li>
+                    <li class="nav-item"><a class="nav-link" href="profile.html">Profile</a></li>
+                    <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+                </ul>
+                <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                    <li class="nav-item" data-auth="out"><a class="nav-link" href="login.html">Login</a></li>
+                    <li class="nav-item" data-auth="out"><a class="btn btn-primary btn-sm px-3" href="register.html">Register</a></li>
+                    <li class="nav-item dropdown d-none" data-auth="in">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span id="nav-username">Account</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-lg-end">
+                            <li><a class="dropdown-item" href="profile.html">My Profile</a></li>
+                            <li><a class="dropdown-item" href="recommendations.html">My Recommendations</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="logout.html">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <main class="flex-grow-1">
+        <!-- Homepage template: full-width banner and content rows (interior pages use a page header instead) -->
+        <section class="hero" id="hero">
+            <div class="container py-5">
+                <div class="row">
+                    <div class="col-12 col-lg-7 col-xl-6">
+                        <p class="text-body-secondary mb-2 d-none" data-auth="in">Welcome back, <span id="hero-name">friend</span>.</p>
+                        <h1 class="mb-3">Track the movies, games, and anime you love.</h1>
+                        <p class="lead mb-4">Rate what you finish, keep a list of what to try next, and get suggestions based on what you've liked. Free, and it takes a minute to set up.</p>
+                        <div class="d-flex flex-wrap gap-2" data-auth="out">
+                            <a class="btn btn-primary btn-lg px-4" href="register.html">Create an account</a>
+                            <a class="btn btn-outline-light btn-lg px-4" href="movies.html">Browse movies</a>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 d-none" data-auth="in">
+                            <a class="btn btn-primary btn-lg px-4" href="recommendations.html">Your recommendations</a>
+                            <a class="btn btn-outline-light btn-lg px-4" href="profile.html">Your profile</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <a class="hero-caption small d-none" id="hero-caption" href="#"></a>
+        </section>
 
-    <main>
-        <div class="jumbotron">
-            <h1 class="display-4">Welcome to MyStacks</h1>
-            <p class="lead">Track the movies, games, and anime you love, all in one place.</p>
-            <p>
-                <a class="btn btn-primary" href="register.html">Register</a>
-                <a class="btn btn-secondary" href="login.html">Login</a>
-            </p>
+        <div class="container py-5">
+            <!-- Shortcut cards -->
+            <div class="row row-cols-1 row-cols-md-3 g-3 mb-5">
+                <div class="col">
+                    <div class="card shortcut-card h-100">
+                        <div class="row g-0 h-100">
+                            <div class="col-4"><img src="images/movies.svg" class="shortcut-img" alt="Film clapperboard illustration"></div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h2 class="h6 card-title mb-1">Movies</h2>
+                                    <p class="card-text small text-body-secondary mb-0">Your watchlist, ratings, and favorites.</p>
+                                    <a href="movies.html" class="stretched-link small">Browse movies</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card shortcut-card h-100">
+                        <div class="row g-0 h-100">
+                            <div class="col-4"><img src="images/games.svg" class="shortcut-img" alt="Game controller illustration"></div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h2 class="h6 card-title mb-1">Games</h2>
+                                    <p class="card-text small text-body-secondary mb-0">Backlog, now playing, and beaten.</p>
+                                    <a href="games.html" class="stretched-link small">Browse games</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card shortcut-card h-100">
+                        <div class="row g-0 h-100">
+                            <div class="col-4"><img src="images/anime.svg" class="shortcut-img" alt="Speech bubble with a star illustration"></div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h2 class="h6 card-title mb-1">Anime</h2>
+                                    <p class="card-text small text-body-secondary mb-0">What you're following and finished.</p>
+                                    <a href="anime.html" class="stretched-link small">Browse anime</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="mb-5">
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <h2 class="h4 mb-0">Trending movies this week</h2>
+                    <a href="movies.html">See all &rarr;</a>
+                </div>
+                <div id="home-movies" class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3 media-grid"></div>
+            </section>
+
+            <section class="mb-5">
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <h2 class="h4 mb-0">Popular games</h2>
+                    <a href="games.html">See all &rarr;</a>
+                </div>
+                <div id="home-games" class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3 media-grid"></div>
+            </section>
+
+            <section>
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <h2 class="h4 mb-0">Top airing anime</h2>
+                    <a href="anime.html">See all &rarr;</a>
+                </div>
+                <div id="home-anime" class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3 media-grid"></div>
+            </section>
+
+            <p class="credit">Data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a>, and <a href="https://anilist.co/" target="_blank" rel="noopener">AniList</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
         </div>
     </main>
-    <footer>
-        <p>&copy; 2026 Johnathan Fullman | MyStacks | IS117</p>
+    <!-- Sticky footer: the body is a flex column and the footer uses mt-auto -->
+    <footer class="site-footer mt-auto py-4">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-12 col-md-6 text-center text-md-start">
+                    <a class="d-inline-flex align-items-center gap-2 mb-1 text-white fw-bold" href="index.html">
+                        <img src="images/logo.svg" alt="MyStacks logo" width="24" height="24"> MyStacks
+                    </a>
+                    <p class="small mb-0">&copy; 2026 Johnathan Fullman &middot; IS117-011 &middot; All rights reserved.</p>
+                </div>
+                <div class="col-12 col-md-6">
+                    <ul class="nav justify-content-center justify-content-md-end small">
+                        <li class="nav-item"><a class="nav-link px-2" href="terms.html">Terms of Use</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" href="terms.html#privacy">Privacy</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" href="contact.html">Contact</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" href="https://github.com/JayFull21" target="_blank" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/stacks.js"></script>
+    <script>
+        // Rows of real titles
+        loadInto(document.getElementById("home-games"), rawgTrending, 6);
+        loadInto(document.getElementById("home-anime"), jikanTop, 6);
+
+        // Trending movies; the #1 movie's backdrop becomes the banner image
+        const movieRow = document.getElementById("home-movies");
+        showMessage(movieRow, "Loading...");
+        loadMyStack()
+            .then(() => tmdbTrending())
+            .then((movies) => {
+                renderCards(movieRow, movies.slice(0, 6));
+                const top = movies.find((m) => m.backdrop);
+                if (!top) return;
+                document.getElementById("hero").style.setProperty("--hero-image", 'url("' + encodeURI(top.backdrop) + '")');
+                const caption = document.getElementById("hero-caption");
+                caption.textContent = "Backdrop: " + top.title + (top.year ? " (" + top.year + ")" : "") + " \u2192";
+                caption.href = top.link;
+                caption.classList.remove("d-none");
+            })
+            .catch((err) => showMessage(movieRow, "Couldn't load movies: " + err.message));
+
+        // Greet logged-in users by username
+        getCurrentUser().then((user) => {
+            if (!user) return;
+            getProfile(user).then((p) => {
+                document.getElementById("hero-name").textContent = p.username;
+            }).catch(() => {});
+        });
+    </script>
 </body>
 </html>

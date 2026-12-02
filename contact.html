@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<!-- DEVELOPER: Johnathan Fullman, IS117-011, Fall 2026 -->
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | MyStacks</title>
+    <meta name="description" content="Contact MyStacks with questions, bug reports, or feature ideas.">
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,700;1,9..144,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Navigation: Bootstrap navbar. Collapses into a menu button on small screens. -->
+    <nav class="navbar navbar-expand-lg sticky-top site-nav">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+                <img src="images/logo.svg" alt="MyStacks logo" width="34" height="34">
+                <span>MyStacks</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <!-- 2-tier navigation: Movies, Games, and Anime sit under Stacks -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Stacks</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="movies.html">Movies</a></li>
+                            <li><a class="dropdown-item" href="games.html">Games</a></li>
+                            <li><a class="dropdown-item" href="anime.html">Anime</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="recommendations.html">For You</a></li>
+                    <li class="nav-item"><a class="nav-link" href="profile.html">Profile</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="contact.html" aria-current="page">Contact</a></li>
+                </ul>
+                <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                    <li class="nav-item" data-auth="out"><a class="nav-link" href="login.html">Login</a></li>
+                    <li class="nav-item" data-auth="out"><a class="btn btn-primary btn-sm px-3" href="register.html">Register</a></li>
+                    <li class="nav-item dropdown d-none" data-auth="in">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span id="nav-username">Account</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-lg-end">
+                            <li><a class="dropdown-item" href="profile.html">My Profile</a></li>
+                            <li><a class="dropdown-item" href="recommendations.html">My Recommendations</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="logout.html">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <header class="page-header">
+        <div class="container">
+            <h1>Contact Us</h1>
+            <p class="lead">Questions, bug reports, or ideas for MyStacks? We'd love to hear from you.</p>
+        </div>
+    </header>
+    <main class="flex-grow-1">
+        <div class="container py-4">
+            <div class="row g-4">
+                <section class="col-12 col-lg-7">
+                    <div class="card h-100">
+                        <div class="card-body p-4">
+                            <h2 class="h4 card-title mb-3">Send a message</h2>
+                            <div id="contact-msg" class="alert alert-success d-none" role="alert"></div>
+                            <!-- Contact form: checks the fields in the browser; it doesn't send to a database -->
+                            <form id="contact-form" novalidate>
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6">
+                                        <label for="c-name" class="form-label">Name</label>
+                                        <input type="text" class="form-control" id="c-name" required autocomplete="name">
+                                        <div class="invalid-feedback">Please enter your name.</div>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label for="c-email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="c-email" required autocomplete="email">
+                                        <div class="invalid-feedback">Please enter a valid email.</div>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label for="c-topic" class="form-label">Topic</label>
+                                        <select class="form-select" id="c-topic" required>
+                                            <option value="" selected disabled>Choose a topic...</option>
+                                            <option>General question</option>
+                                            <option>Account help</option>
+                                            <option>Report a bug</option>
+                                            <option>Suggest a feature</option>
+                                            <option>Missing or wrong title info</option>
+                                        </select>
+                                        <div class="invalid-feedback">Please choose a topic.</div>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label for="c-type" class="form-label">Media type (optional)</label>
+                                        <select class="form-select" id="c-type">
+                                            <option value="">Not about a specific title</option>
+                                            <option>Movie</option>
+                                            <option>Game</option>
+                                            <option>Anime</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="c-subject" class="form-label">Subject</label>
+                                        <input type="text" class="form-control" id="c-subject" required maxlength="100">
+                                        <div class="invalid-feedback">Please add a subject.</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="c-message" class="form-label">Message</label>
+                                        <textarea class="form-control" id="c-message" rows="5" required minlength="10"></textarea>
+                                        <div class="invalid-feedback">Please write at least 10 characters.</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="c-updates">
+                                            <label class="form-check-label" for="c-updates">Email me about new MyStacks features</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary btn-lg px-4">Send Message</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+                <aside class="col-12 col-lg-5">
+                    <div class="card mb-4">
+                        <div class="card-body p-4">
+                            <h2 class="h5 card-title">Other ways to reach us</h2>
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2"><strong>GitHub:</strong> <a href="https://github.com/JayFull21" target="_blank" rel="noopener">JayFull21</a></li>
+                                <li class="mb-2"><strong>Response time:</strong> within 2 business days</li>
+                                <li><strong>Project:</strong> IS117-011, Fall 2026</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body p-4">
+                            <h2 class="h5 card-title">FAQ</h2>
+                            <div class="accordion accordion-flush" id="faq">
+                                <div class="accordion-item bg-transparent">
+                                    <h3 class="accordion-header">
+                                        <button class="accordion-button collapsed bg-transparent px-0" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="false" aria-controls="faq1">Is MyStacks free?</button>
+                                    </h3>
+                                    <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faq">
+                                        <div class="accordion-body px-0 text-body-secondary">Yes. Creating an account and tracking titles is free.</div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item bg-transparent">
+                                    <h3 class="accordion-header">
+                                        <button class="accordion-button collapsed bg-transparent px-0" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">Where does the title info come from?</button>
+                                    </h3>
+                                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faq">
+                                        <div class="accordion-body px-0 text-body-secondary">Movies come from TMDB, games from RAWG, and anime from MyAnimeList (via Jikan) and AniList.</div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item bg-transparent">
+                                    <h3 class="accordion-header">
+                                        <button class="accordion-button collapsed bg-transparent px-0" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">Can other people see my stack?</button>
+                                    </h3>
+                                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faq">
+                                        <div class="accordion-body px-0 text-body-secondary">No. Only you can see your likes, ratings, and statuses. Title pages only show anonymous totals.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+    <!-- Sticky footer: the body is a flex column and the footer uses mt-auto -->
+    <footer class="site-footer mt-auto py-4">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-12 col-md-6 text-center text-md-start">
+                    <a class="d-inline-flex align-items-center gap-2 mb-1 text-white fw-bold" href="index.html">
+                        <img src="images/logo.svg" alt="MyStacks logo" width="24" height="24"> MyStacks
+                    </a>
+                    <p class="small mb-0">&copy; 2026 Johnathan Fullman &middot; IS117-011 &middot; All rights reserved.</p>
+                </div>
+                <div class="col-12 col-md-6">
+                    <ul class="nav justify-content-center justify-content-md-end small">
+                        <li class="nav-item"><a class="nav-link px-2" href="terms.html">Terms of Use</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" href="terms.html#privacy">Privacy</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" href="contact.html">Contact</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" href="https://github.com/JayFull21" target="_blank" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Bootstrap form validation, then a thank-you message (no database needed)
+        const contactForm = document.getElementById("contact-form");
+        const contactMsg = document.getElementById("contact-msg");
+        contactForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!contactForm.checkValidity()) {
+                contactForm.classList.add("was-validated");
+                return;
+            }
+            const name = document.getElementById("c-name").value.trim();
+            contactMsg.textContent = "Thanks, " + name + "! Your message was received. We'll reply within 2 business days.";
+            contactMsg.classList.remove("d-none");
+            contactForm.reset();
+            contactForm.classList.remove("was-validated");
+            contactMsg.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+    </script>
+</body>
+</html>
